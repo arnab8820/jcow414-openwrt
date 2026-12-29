@@ -1,0 +1,43 @@
+{
+  "generic": {
+    "description": "Standard generic OpenWrt defaults (no ISP overrides)",
+    "config": {
+      "olt_profile": "auto",
+      "olt_profile_force": "unspecified",
+      "omci_permissive": "1",
+      "ctc_extension": "1",
+      "dying_gasp": "1"
+    }
+  },
+  "jio": {
+    "description": "JioFiber GPON template (fill in your own serial_number and password)",
+    "config": {
+      "mode": "gpon",
+      "vendor_id": "SCOM",
+      "equipment_id": "ECONET",
+      "olt_profile": "auto",
+      "omci_permissive": "1",
+      "dying_gasp": "1"
+    },
+    "required_inputs": ["serial_number", "password"]
+  },
+  "airtel": {
+    "description": "Airtel GPON template (fill in your own serial_number and password)",
+    "config": {
+      "mode": "gpon",
+      "olt_profile": "auto",
+      "omci_permissive": "1",
+      "dying_gasp": "1"
+    },
+    "required_inputs": ["serial_number", "password"]
+  },
+  "pmpl": {
+    "description": "PMPL EPON template (CTC OAM enabled, fill in LOID if required)",
+    "config": {
+      "mode": "epon",
+      "ctc_extension": "1",
+      "dying_gasp": "1"
+    },
+    "optional_inputs": ["loid", "loid_password"]
+  }
+}

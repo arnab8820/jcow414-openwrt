@@ -1,0 +1,163 @@
+#!/usr/bin/ucode
+'use strict';
+
+/*
+ * CLI client for the unified xPON Generic Netlink v3 rpcd agent.
+ */
+
+import { connect } from 'ubus';
+
+let ubus = connect();
+let json_output = false;
+let netdev = '';
+
+function usage(rc) {
+	let text =
+		'usage: xponctl [--json] [--netdev NAME] COMMAND\n' +
+		'\nCommands:\n' +
+		'  family | devices | dev | status | hw-status | telemetry | crypto\n' +
+		'  ploam-status | oam-status | omci-status\n' +
+		'  links | endpoints | unis | tconts | gems\n' +
+		'  mode-set gpon|epon|xgpon|xgspon|xepon\n' +
+		'  config list | get KEY | set KEY VALUE\n' +
+		'  link-set ID 0|1\n' +
+		'  report-get ID QUEUE SET\n' +
+		'  report-set ID QUEUE SET SETS THRESHOLD_TQ\n' +
+		'  preset list | apply NAME [KEY=VALUE ...]\n' +
+		'  apply\n';
+	if (rc) warn(text); else print(text);
+	exit(rc);
+}
+
+function uint(v, max) {
+	if (v == null || !match(`${v}`, /^(0[xX][0-9a-fA-F]+|[0-9]+)$/))
+		return null;
+	let n = int(v, 0);
+	return (n != null && n >= 0 && (max == null || n <= max)) ? n : null;
+}
+
+function call(method, args) {
+	let reply = ubus.call('xpon.agent', method, args || {});
+	if (reply == null) {
+		warn(`xponctl: ubus call xpon.agent ${method} failed\n`);
+		exit(1);
+	}
+	if (reply.success === false && reply.error) {
+		warn(`xponctl: ${reply.error}\n`);
+		exit(1);
+	}
+	return reply;
+}
+
+function show(obj) {
+	if (json_output) {
+		printf('%J\n', obj);
+		return;
+	}
+	if (type(obj) == 'array') {
+		for (let item in obj)
+			printf('%J\n', item);
+		return;
+	}
+	if (type(obj) == 'object') {
+		for (let k, v in obj)
+			printf('%-24s %s\n', k, type(v) == 'object' || type(v) == 'array' ? sprintf('%J', v) : `${v}`);
+		return;
+	}
+	printf('%s\n', `${obj}`);
+}
+
+while (length(ARGV)) {
+	if (ARGV[0] == '--json') { json_output = true; shift(ARGV); }
+	else if (ARGV[0] == '--netdev') { shift(ARGV); if (!length(ARGV)) usage(2); netdev = shift(ARGV); }
+	else if (ARGV[0] == '-h' || ARGV[0] == '--help') usage(0);
+	else break;
+}
+
+if (!length(ARGV)) usage(2);
+
+let cmd = shift(ARGV);
+let base = netdev ? { netdev } : {};
+
+switch (cmd) {
+case 'family':
+case 'devices':
+case 'status':
+case 'telemetry':
+case 'crypto':
+case 'links':
+case 'endpoints':
+case 'unis':
+case 'tconts':
+case 'gems':
+case 'apply':
+	show(call(cmd, base));
+	break;
+case 'dev':
+	show(call('dev_get', base));
+	break;
+case 'hw-status':
+	show(call('hw_status', base));
+	break;
+case 'ploam-status':
+	show(call('ploam_status', base));
+	break;
+case 'oam-status':
+	show(call('oam_status', base));
+	break;
+case 'omci-status':
+	show(call('omci_status', base));
+	break;
+case 'mode-set':
+	if (length(ARGV) != 1) usage(2);
+	show(call('mode_set', { ...base, mode: ARGV[0] }));
+	break;
+case 'config': {
+	let sub = shift(ARGV);
+	if (sub == 'list') {
+		let r = call('config_list', base);
+		if (json_output) { show(r); break; }
+		printf('%-20s %-24s %s\n', 'option', 'value', 'source');
+		for (let item in (r.config || []))
+			printf('%-20s %-24s %s\n', item.option, `${item.value}`, item.source_name);
+	} else if (sub == 'get' && length(ARGV) == 1) {
+		show(call('config_get', { ...base, key: ARGV[0] }));
+	} else if (sub == 'set' && length(ARGV) == 2) {
+		show(call('config_set', { ...base, key: ARGV[0], value: ARGV[1] }));
+	} else usage(2);
+	break;
+}
+case 'link-set':
+	if (length(ARGV) != 2) usage(2);
+	show(call('link_set', { ...base, id: uint(ARGV[0]), enabled: uint(ARGV[1], 1) }));
+	break;
+case 'report-get':
+	if (length(ARGV) != 3) usage(2);
+	show(call('report_get', { ...base, id: uint(ARGV[0]), queue: uint(ARGV[1], 255), set: uint(ARGV[2], 255) }));
+	break;
+case 'report-set':
+	if (length(ARGV) != 5) usage(2);
+	show(call('report_set', {
+		...base, id: uint(ARGV[0]), queue: uint(ARGV[1], 255),
+		set: uint(ARGV[2], 255), sets: uint(ARGV[3], 255), threshold_tq: uint(ARGV[4])
+	}));
+	break;
+case 'preset': {
+	let sub = shift(ARGV);
+	if (sub == 'list') {
+		show(call('preset_list', {}));
+	} else if (sub == 'apply' && length(ARGV) >= 1) {
+		let name = shift(ARGV);
+		let overrides = {};
+		for (let kv in ARGV) {
+			let idx = index(kv, '=');
+			if (idx <= 0) usage(2);
+			overrides[substr(kv, 0, idx)] = substr(kv, idx + 1);
+		}
+		show(call('preset_apply', { preset: name, overrides }));
+	} else usage(2);
+	break;
+}
+default:
+	usage(2);
+}

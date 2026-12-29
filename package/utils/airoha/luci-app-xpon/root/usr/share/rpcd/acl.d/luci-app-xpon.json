@@ -1,0 +1,48 @@
+{
+	"luci-app-xpon": {
+		"description": "Grant access to unified xPON v3 setup and observation",
+		"read": {
+			"ubus": {
+				"xpon.agent": [
+					"family",
+					"devices",
+					"dev_get",
+					"status",
+					"hw_status",
+					"telemetry",
+					"crypto",
+					"ploam_status",
+					"oam_status",
+					"omci_status",
+					"config_list",
+					"config_get",
+					"links",
+					"report_get",
+					"endpoints",
+					"unis",
+					"tconts",
+					"gems",
+					"preset_list"
+				]
+			},
+			"uci": [
+				"xpon"
+			]
+		},
+		"write": {
+			"ubus": {
+				"xpon.agent": [
+					"mode_set",
+					"config_set",
+					"link_set",
+					"report_set",
+					"preset_apply",
+					"apply"
+				]
+			},
+			"uci": [
+				"xpon"
+			]
+		}
+	}
+}

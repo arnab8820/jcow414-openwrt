@@ -1,0 +1,4 @@
+#!/bin/sh
+grep -q 'prefer_offload_fw' /etc/modules.conf 2>/dev/null || \
+	echo 'options mt7615-common prefer_offload_fw=0' >> /etc/modules.conf
+exit 0

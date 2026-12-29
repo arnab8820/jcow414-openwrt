@@ -1,0 +1,17 @@
+# Signing keys — NEVER commit private keys
+private-key.pem
+public-key.pem
+key-build*
+
+# Local build artifacts
+*.bin
+*.trx
+*.apk
+*.tar.gz
+.config*
+bin/
+build_dir/
+staging_dir/
+dl/
+tmp/
+logs/

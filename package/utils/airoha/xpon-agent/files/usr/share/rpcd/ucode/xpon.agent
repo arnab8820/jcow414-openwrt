@@ -1,0 +1,453 @@
+'use strict';
+
+/*
+ * rpcd agent for the unified Linux xPON Generic Netlink v3 API.
+ * All kernel calls go through xpon.so (no shell execution, no hardcoded ISPs).
+ * Optional ISP presets are loaded from /usr/share/xpon/presets.json.
+ */
+
+import * as xpon from 'xpon';
+import { readfile } from 'fs';
+import { cursor } from 'uci';
+import { interval } from 'uloop';
+
+const uci = cursor();
+const PRESETS_PATH = '/usr/share/xpon/presets.json';
+const CONFIG_POLL_MS = 2000;
+const CONFIG_RETRY_POLLS = 15;
+
+let auto_apply_busy = false;
+let last_applied_sig = null;
+let last_config_sig = null;
+let retry_polls = 0;
+
+/* 1:1 mapping with enum xpon_uapi_tech in include/uapi/linux/xpon.h */
+const tech_values = {
+	unspec: 0, gpon: 1, epon: 2, xgpon: 3, xgspon: 4,
+	xepon: 5, ngpon2: 6, '25gspon': 7, '50gpon': 8,
+	'25gepon': 9, '50gepon': 10
+};
+const tech_names = [
+	'unspec', 'gpon', 'epon', 'xgpon', 'xgspon',
+	'xepon', 'ngpon2', '25gspon', '50gpon', '25gepon', '50gepon'
+];
+
+const reg_names = [
+	'down', 'discovery', 'ranging', 'registering',
+	'operational', 'popup', 'emergency-stop'
+];
+const readiness_names = [
+	'wait-netdev', 'wait-phy', 'wait-optical', 'calibrating',
+	'ready', 'active', 'faulted'
+];
+const link_state_names = [ 'disabled', 'wait', 'registering', 'registered' ];
+const source_names = [
+	'unspecified', 'default', 'device-tree', 'nvmem', 'driver', 'netlink', 'sysfs'
+];
+const onu_type_values = {
+	other: 0, sfu: 1, hgu: 2, mdu: 3, sbu: 4, mtu: 5, cbu: 6
+};
+const onu_type_names = [ 'other', 'sfu', 'hgu', 'mdu', 'sbu', 'mtu', 'cbu' ];
+const profile_values = {
+	unspecified: 0, unspec: 0, none: 0, generic: 1, auto: 2,
+	'nokia-alcl': 3, nokia: 3, alcl: 3, dasan: 4, huawei: 5,
+	fiberhome: 6, zte: 7, adtran: 8, 'bt-pon': 9, genexis: 10,
+	tplink: 11, zyxel: 12
+};
+const profile_names = [
+	'unspecified', 'generic', 'auto', 'nokia-alcl', 'dasan', 'huawei',
+	'fiberhome', 'zte', 'adtran', 'bt-pon', 'genexis', 'tplink', 'zyxel'
+];
+
+/* 1:1 mapping with enum xpon_config_key in include/uapi/linux/xpon.h */
+const config_specs = [
+	{ key: 1,  option: 'onu_type',         type: 'enum', enum_map: onu_type_values, enum_names: onu_type_names },
+	{ key: 2,  option: 'serial_number',    type: 'str' },
+	{ key: 3,  option: 'vendor_id',        type: 'str' },
+	{ key: 4,  option: 'password',         type: 'str', secret: true },
+	{ key: 5,  option: 'reg_id',           type: 'str', secret: true },
+	{ key: 6,  option: 'loid',             type: 'str' },
+	{ key: 7,  option: 'loid_password',    type: 'str', secret: true },
+	{ key: 8,  option: 'equipment_id',     type: 'str' },
+	{ key: 9,  option: 'hw_version',       type: 'str' },
+	{ key: 10, option: 'sw_version_0',     type: 'str' },
+	{ key: 11, option: 'sw_version_1',     type: 'str' },
+	{ key: 12, option: 'omcc_version',     type: 'u8' },
+	{ key: 13, option: 'olt_profile',      type: 'enum', enum_map: profile_values, enum_names: profile_names },
+	{ key: 14, option: 'olt_profile_force',type: 'enum', enum_map: profile_values, enum_names: profile_names },
+	{ key: 15, option: 'ctc_extension',    type: 'bool' },
+	{ key: 16, option: 'dying_gasp',       type: 'bool' },
+	{ key: 17, option: 'olt_reboot',       type: 'bool' },
+	{ key: 20, option: 'omci_permissive',  type: 'bool' },
+	{ key: 21, option: 'omci_fake',        type: 'bool' },
+	{ key: 22, option: 'veip_slot',        type: 'u8' },
+];
+
+function fail(op) {
+	let e = xpon.error();
+	return { success: false, errno: e?.errno || 0,
+		error: e?.message || 'xPON native binding failed', operation: op };
+}
+
+function reply_err(req, obj) {
+	let st = (obj.errno == 22 || obj.errno == 34) ?
+		UBUS_STATUS_INVALID_ARGUMENT : UBUS_STATUS_UNKNOWN_ERROR;
+	req.reply(obj, st);
+}
+
+function find_spec(name) {
+	for (let s in config_specs)
+		if (s.option == name || s.key == name || replace(s.option, /_/g, '-') == name)
+			return s;
+	return null;
+}
+
+function parse_cfg_val(spec, raw) {
+	if (raw == null)
+		return null;
+	let s = `${raw}`;
+	if (spec.type == 'str')
+		return s;
+	if (spec.type == 'bool') {
+		if (s == '1' || lc(s) == 'true' || lc(s) == 'on' || lc(s) == 'yes') return 1;
+		if (s == '0' || lc(s) == 'false' || lc(s) == 'off' || lc(s) == 'no') return 0;
+		return null;
+	}
+	if (spec.type == 'enum') {
+		let k = lc(s);
+		if (spec.enum_map[k] != null) return spec.enum_map[k];
+		let n = int(s, 0);
+		return (n != null && n >= 0 && n <= 255) ? n : null;
+	}
+	if (spec.type == 'u8') {
+		let n = int(s, 0);
+		return (n != null && n >= 0 && n <= 255) ? n : null;
+	}
+	return s;
+}
+
+function parse_tech(raw) {
+	if (raw == null || `${raw}` == '')
+		return null;
+	let k = lc(`${raw}`);
+	if (tech_values[k] != null)
+		return tech_values[k];
+	let n = int(`${raw}`, 0);
+	return (n != null && n >= 1 && n < length(tech_names)) ? n : null;
+}
+
+function target_of(args) {
+	if (args?.dev_id != null) return args.dev_id;
+	if (args?.netdev != null && `${args.netdev}` != '') return args.netdev;
+	let main = uci.get_all('xpon', 'main') || {};
+	return (main.netdev && `${main.netdev}` != '') ? main.netdev : null;
+}
+
+function decorate_dev(d) {
+	if (!d) return d;
+	if (d.tech != null) d.tech_name = tech_names[d.tech] || `unknown-${d.tech}`;
+	if (d.registration != null) d.registration_name = reg_names[d.registration] || `unknown-${d.registration}`;
+	if (d.hw_readiness != null) d.hw_readiness_name = readiness_names[d.hw_readiness] || `unknown-${d.hw_readiness}`;
+	if (d.link_state != null) d.link_state_name = link_state_names[d.link_state] || `unknown-${d.link_state}`;
+	if (d.onu_type != null) d.onu_type_name = onu_type_names[d.onu_type] || `unknown-${d.onu_type}`;
+	if (d.olt_profile != null) d.olt_profile_name = profile_names[d.olt_profile] || `unknown-${d.olt_profile}`;
+	if (d.available_modes) {
+		for (let m in d.available_modes)
+			m.tech_name = tech_names[m.tech] || `unknown-${m.tech}`;
+	}
+	return d;
+}
+
+function load_presets() {
+	let txt = readfile(PRESETS_PATH);
+	if (!txt)
+		return {};
+	try {
+		return json(txt) || {};
+	} catch (e) {
+		return {};
+	}
+}
+
+function apply_uci_config(target) {
+	uci.load('xpon');
+	let main = uci.get_all('xpon', 'main') || {};
+	let t = target != null ? target : ((main.netdev && `${main.netdev}` != '') ? main.netdev : null);
+	let applied = [];
+	let errors = [];
+
+	/* Optional runtime mode switch (only when actually changing mode) */
+	if (main.mode != null && `${main.mode}` != '') {
+		let tech = parse_tech(main.mode);
+		if (tech == null) {
+			push(errors, { key: 'mode', error: `invalid mode '${main.mode}'` });
+		} else {
+			let cur = xpon.dev_get(t);
+			if (cur && cur.tech == tech) {
+				/* Already in requested mode: avoid tearing down the link */
+			} else if (!xpon.mode_set(t, { tech })) {
+				push(errors, { key: 'mode', error: fail('mode_set').error });
+			} else {
+				push(applied, 'mode');
+			}
+		}
+	}
+
+	/* Apply all non-empty config keys */
+	for (let spec in config_specs) {
+		let raw = main[spec.option];
+		if (raw == null || `${raw}` == '')
+			continue;
+		let val = parse_cfg_val(spec, raw);
+		if (val == null) {
+			push(errors, { key: spec.option, error: `invalid value '${raw}'` });
+			continue;
+		}
+		if (!xpon.config_set(t, spec.key, val))
+			push(errors, { key: spec.option, error: fail('config_set').error });
+		else
+			push(applied, spec.option);
+	}
+
+	/* Apply optional EPON link sections */
+	uci.foreach('xpon', 'link', (sec) => {
+		let id = int(sec.id, 0);
+		let en = int(sec.enabled, 0);
+		if (id != null && id > 0 && (en == 0 || en == 1)) {
+			if (!xpon.link_set(t, { id, enabled: en }))
+				push(errors, { key: `link.${id}`, error: fail('link_set').error });
+			else
+				push(applied, `link.${id}`);
+		}
+	});
+
+	return { success: length(errors) == 0, applied, errors };
+}
+
+function config_sig() {
+	uci.load('xpon');
+	let main = uci.get_all('xpon', 'main') || {};
+	let links = [];
+	uci.foreach('xpon', 'link', (sec) => push(links, `${sec.id}:${sec.enabled}`));
+	return sprintf('%J|%J', main, links);
+}
+
+function auto_apply_poll() {
+	if (auto_apply_busy)
+		return;
+	auto_apply_busy = true;
+	try {
+		let sig = config_sig();
+		if (sig != last_config_sig) {
+			last_config_sig = sig;
+			retry_polls = CONFIG_RETRY_POLLS;
+		}
+		if (sig != last_applied_sig || retry_polls > 0) {
+			let devs = xpon.devices();
+			if (!devs || !length(devs)) {
+				if (retry_polls > 0) retry_polls--;
+			} else {
+				let res = apply_uci_config(null);
+				if (res.success) {
+					last_applied_sig = sig;
+					retry_polls = 0;
+				} else if (retry_polls > 0) {
+					retry_polls--;
+				}
+			}
+		}
+	} catch (e) {
+		if (retry_polls > 0) retry_polls--;
+	}
+	auto_apply_busy = false;
+}
+
+function getter_method(fn, key, is_list) {
+	return {
+		args: { dev_id: 0, netdev: '' },
+		call: function(req) {
+			let res = fn(target_of(req.args));
+			if (res == null)
+				return reply_err(req, fail(key));
+			if (is_list)
+				for (let item in res) decorate_dev(item);
+			else
+				decorate_dev(res);
+			let out = {};
+			out[key] = res;
+			req.reply(out);
+		}
+	};
+}
+
+const methods = {
+	family: {
+		args: {},
+		call: function(req) {
+			let f = xpon.family();
+			if (!f) return reply_err(req, fail('family'));
+			req.reply({ family: f });
+		}
+	},
+	devices: {
+		args: {},
+		call: function(req) {
+			let devs = xpon.devices();
+			if (!devs) return reply_err(req, fail('devices'));
+			for (let d in devs) decorate_dev(d);
+			req.reply({ devices: devs });
+		}
+	},
+	dev_get: getter_method(xpon.dev_get, 'device', false),
+	status: getter_method(xpon.status, 'status', false),
+	hw_status: getter_method(xpon.hw_status, 'hw_status', false),
+	telemetry: getter_method(xpon.telemetry, 'telemetry', false),
+	crypto: getter_method(xpon.crypto, 'crypto', false),
+	ploam_status: getter_method(xpon.ploam_status, 'ploam', false),
+	oam_status: getter_method(xpon.oam_status, 'oam', false),
+	omci_status: getter_method(xpon.omci_status, 'omci', false),
+	links: getter_method(xpon.links, 'links', true),
+	endpoints: getter_method(xpon.endpoints, 'endpoints', true),
+	unis: getter_method(xpon.unis, 'unis', true),
+	tconts: getter_method(xpon.tconts, 'tconts', true),
+	gems: getter_method(xpon.gems, 'gems', true),
+
+	mode_set: {
+		args: { dev_id: 0, netdev: '', mode: '', tech: 0, rx_rate_mbps: 0, tx_rate_mbps: 0 },
+		call: function(req) {
+			let raw = req.args.mode || req.args.tech;
+			let tech = parse_tech(raw);
+			if (tech == null)
+				return req.reply({ success: false, error: 'invalid mode' }, UBUS_STATUS_INVALID_ARGUMENT);
+			let opts = { tech };
+			if (req.args.rx_rate_mbps) opts.rx_rate_mbps = req.args.rx_rate_mbps;
+			if (req.args.tx_rate_mbps) opts.tx_rate_mbps = req.args.tx_rate_mbps;
+			if (!xpon.mode_set(target_of(req.args), opts))
+				return reply_err(req, fail('mode_set'));
+			req.reply({ success: true, mode: tech_names[tech] });
+		}
+	},
+
+	config_list: {
+		args: { dev_id: 0, netdev: '' },
+		call: function(req) {
+			let t = target_of(req.args);
+			let items = [];
+			for (let spec in config_specs) {
+				let res = xpon.config_get(t, spec.key);
+				if (!res) continue;
+				let val = res.value;
+				if (spec.type == 'enum' && res.u8 != null)
+					val = spec.enum_names[res.u8] || `${res.u8}`;
+				else if ((spec.type == 'bool' || spec.type == 'u8') && res.u8 != null)
+					val = res.u8;
+				push(items, {
+					key: spec.key,
+					option: spec.option,
+					value: spec.secret && val ? '***' : val,
+					source: res.config_source,
+					source_name: source_names[res.config_source] || `unknown-${res.config_source}`,
+					secret: spec.secret || false
+				});
+			}
+			req.reply({ config: items });
+		}
+	},
+
+	config_get: {
+		args: { dev_id: 0, netdev: '', key: '' },
+		call: function(req) {
+			let spec = find_spec(req.args.key);
+			if (!spec)
+				return req.reply({ success: false, error: 'unknown config key' }, UBUS_STATUS_INVALID_ARGUMENT);
+			let res = xpon.config_get(target_of(req.args), spec.key);
+			if (!res) return reply_err(req, fail('config_get'));
+			res.option = spec.option;
+			res.source_name = source_names[res.config_source] || `unknown-${res.config_source}`;
+			req.reply({ config: res });
+		}
+	},
+
+	config_set: {
+		args: { dev_id: 0, netdev: '', key: '', value: '' },
+		call: function(req) {
+			let spec = find_spec(req.args.key);
+			if (!spec)
+				return req.reply({ success: false, error: 'unknown config key' }, UBUS_STATUS_INVALID_ARGUMENT);
+			let val = parse_cfg_val(spec, req.args.value);
+			if (val == null)
+				return req.reply({ success: false, error: 'invalid value' }, UBUS_STATUS_INVALID_ARGUMENT);
+			if (!xpon.config_set(target_of(req.args), spec.key, val))
+				return reply_err(req, fail('config_set'));
+			req.reply({ success: true, option: spec.option });
+		}
+	},
+
+	link_set: {
+		args: { dev_id: 0, netdev: '', id: 0, enabled: 0 },
+		call: function(req) {
+			if (!xpon.link_set(target_of(req.args), { id: req.args.id, enabled: req.args.enabled }))
+				return reply_err(req, fail('link_set'));
+			req.reply({ success: true });
+		}
+	},
+
+	report_get: {
+		args: { dev_id: 0, netdev: '', id: 0, queue: 0, set: 0 },
+		call: function(req) {
+			let res = xpon.report_get(target_of(req.args), req.args);
+			if (!res) return reply_err(req, fail('report_get'));
+			req.reply({ report: res });
+		}
+	},
+
+	report_set: {
+		args: { dev_id: 0, netdev: '', id: 0, queue: 0, set: 0, sets: 0, threshold_tq: 0 },
+		call: function(req) {
+			if (!xpon.report_set(target_of(req.args), req.args))
+				return reply_err(req, fail('report_set'));
+			req.reply({ success: true });
+		}
+	},
+
+	preset_list: {
+		args: {},
+		call: function(req) {
+			req.reply({ presets: load_presets() });
+		}
+	},
+
+	preset_apply: {
+		args: { preset: '', overrides: {} },
+		call: function(req) {
+			let presets = load_presets();
+			let name = req.args.preset;
+			let p = presets[name];
+			if (!p)
+				return req.reply({ success: false, error: `unknown preset '${name}'` }, UBUS_STATUS_INVALID_ARGUMENT);
+			uci.load('xpon');
+			uci.set('xpon', 'main', 'preset', name);
+			for (let k, v in (p.config || {}))
+				uci.set('xpon', 'main', k, `${v}`);
+			for (let k, v in (req.args.overrides || {}))
+				uci.set('xpon', 'main', k, `${v}`);
+			uci.commit('xpon');
+			last_applied_sig = null;
+			req.reply(apply_uci_config(null));
+		}
+	},
+
+	apply: {
+		args: { dev_id: 0, netdev: '' },
+		call: function(req) {
+			let res = apply_uci_config(target_of(req.args));
+			if (res.success)
+				last_applied_sig = config_sig();
+			req.reply(res, res.success ? UBUS_STATUS_OK : UBUS_STATUS_UNKNOWN_ERROR);
+		}
+	},
+};
+
+interval(CONFIG_POLL_MS, auto_apply_poll);
+
+return { 'xpon.agent': methods };

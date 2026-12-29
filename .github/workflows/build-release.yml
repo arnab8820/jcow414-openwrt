@@ -1,0 +1,353 @@
+name: Build & Release JCOW414 OpenWrt
+
+on:
+  push:
+    branches:
+      - prod
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v1.0.0-rc1). Leave empty for dry-run build."
+        required: false
+        type: string
+      publish:
+        description: "Publish GitHub Release and deploy APK feed to GitHub Pages"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jcow414-build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Upstream OpenWrt main (decoupled from UdayKhare09/jcow414-openwrt).
+  OPENWRT_REPO: https://github.com/openwrt/openwrt.git
+  OPENWRT_REF: adf5df19888d2f6a7a1bc450388e7718361efd3b
+  AIROHA_KERNEL_REPO: https://github.com/arnab8820/airoha_kernel.git
+  AIROHA_KERNEL_REF: jcow414-v1.0.0-rc1 # ff4252a14541e7a166104aa46fb4384ee913eb53
+
+  # Pinned feed commits (verified compatible with the r0-ff4252a build).
+  FEED_PACKAGES_REF: d8a1dd76bd40dc24ae129558546ed51892c25a97
+  FEED_LUCI_REF: 4bba07fc648d4f5f115473231b284b5c4b745194
+
+  TARGET_BOARD: airoha
+  TARGET_SUBTARGET: en7528
+  DEVICE_PROFILE: jiofiber_jcow414
+  ARCH_PACKAGES: mipsel_24kc
+  KERNEL_MAX_BYTES: 4194304 # 4 MiB tclinux_kernel partition
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Determine release metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.version }}" ]; then
+            TAG="${{ inputs.version }}"
+            PUBLISH="${{ inputs.publish }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+            PUBLISH="true"
+          else
+            TAG="ci-${GITHUB_SHA::7}"
+            PUBLISH="false"
+          fi
+
+          REPO_OWNER="${{ github.repository_owner }}"
+          REPO_NAME="${{ github.event.repository.name }}"
+          PAGES_BASE="https://${REPO_OWNER}.github.io/${REPO_NAME}"
+          VERSION_NUMBER="jcow414-${TAG#v}"
+          VERSION_REPO="${PAGES_BASE}/${TAG}"
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "publish=${PUBLISH}" >> "$GITHUB_OUTPUT"
+          echo "version_number=${VERSION_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "version_repo=${VERSION_REPO}" >> "$GITHUB_OUTPUT"
+          echo "pages_base=${PAGES_BASE}" >> "$GITHUB_OUTPUT"
+          echo "Building tag=${TAG} version=${VERSION_NUMBER} publish=${PUBLISH}"
+          echo "APK repo URL: ${VERSION_REPO}"
+
+      - name: Free disk space on runner
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Install OpenWrt build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
+            gettext git libncurses-dev libssl-dev python3 python3-setuptools \
+            rsync swig unzip zlib1g-dev file wget curl jq libelf-dev openssl \
+            ca-certificates time
+
+      - name: Checkout JCOW414 overlay repository
+        uses: actions/checkout@v4
+        with:
+          path: overlay
+
+      - name: Checkout OpenWrt source
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "${OPENWRT_REPO}" openwrt || git clone "${OPENWRT_REPO}" openwrt
+          git -C openwrt fetch --depth 1 origin "${OPENWRT_REF}" || git -C openwrt fetch origin "${OPENWRT_REF}"
+          git -C openwrt checkout --detach FETCH_HEAD || git -C openwrt checkout "${OPENWRT_REF}"
+          echo "OpenWrt HEAD: $(git -C openwrt rev-parse HEAD)"
+
+      - name: Checkout airoha_kernel source
+        run: |
+          set -euo pipefail
+          git clone "${AIROHA_KERNEL_REPO}" airoha_kernel
+          git -C airoha_kernel checkout "${AIROHA_KERNEL_REF}"
+          echo "airoha_kernel HEAD: $(git -C airoha_kernel rev-parse HEAD)"
+
+      - name: Apply JCOW414 overlay & targeted patches onto upstream OpenWrt
+        run: |
+          set -euo pipefail
+          # Copy minimal JCOW414 / EN7528 overlay (target, dts, image, xpon, mt7603e fix)
+          cp -a overlay/package/. openwrt/package/
+          cp -a overlay/target/. openwrt/target/
+
+          # Ensure script execute bits are preserved across Windows/git checkouts
+          chmod +x openwrt/target/linux/airoha/image/tclinux-trx.sh
+          chmod +x openwrt/target/linux/airoha/base-files/sbin/en75_chboot
+          chmod +x openwrt/target/linux/airoha/en7528/base-files/etc/uci-defaults/*
+
+          # Targeted patch: fix wdev_set_up() in hostap/common.uc (fixes STA mode on mt7603e/mt7615e)
+          # (Note: upstream adf5df1+ already removed obsolete NFT_CORE kmods from include/netfilter.mk)
+          python3 - <<'PY'
+          p = "openwrt/package/network/config/wifi-scripts/files/usr/share/hostap/common.uc"
+          src = open(p).read()
+          old = (
+              "function wdev_set_up(name, up)\n"
+              "{\n"
+              "\tlet ret = rtnl.request(rtnl.const.RTM_SETLINK, 0, { dev: name, change: 1, flags: up ? 1 : 0 });\n"
+              "\tif (!ret)\n"
+              "\t\treturn rtnl.error() ?? \"Could not set the interface flags\";\n"
+              "\n"
+              "\treturn null;\n"
+              "}"
+          )
+          new = (
+              "function wdev_set_up(name, up)\n"
+              "{\n"
+              "\trtnl.request(rtnl.const.RTM_SETLINK, rtnl.const.NLM_F_ACK, { dev: name, change: 1, flags: up ? 1 : 0 });\n"
+              "\treturn rtnl.error();\n"
+              "}"
+          )
+          if old not in src:
+              if "rtnl.const.NLM_F_ACK" in src and "function wdev_set_up" in src:
+                  print("wdev_set_up() already patched upstream.")
+              else:
+                  raise SystemExit(f"ERROR: wdev_set_up() pattern not found in {p}")
+          else:
+              open(p, "w").write(src.replace(old, new, 1))
+              print("Patched wdev_set_up() in hostap/common.uc")
+          PY
+
+          # Write feeds.conf with pinned SHAs (matches disabled routing/telephony/video in defconfig)
+          {
+            echo "src-git packages https://git.openwrt.org/feed/packages.git^${FEED_PACKAGES_REF}"
+            echo "src-git luci https://git.openwrt.org/project/luci.git^${FEED_LUCI_REF}"
+          } > openwrt/feeds.conf
+
+      - name: Restore OpenWrt download & toolchain cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            openwrt/dl
+            openwrt/staging_dir/host
+            openwrt/staging_dir/hostpkg
+          key: openwrt-${{ env.OPENWRT_REF }}-${{ env.TARGET_BOARD }}-${{ env.TARGET_SUBTARGET }}-${{ hashFiles('overlay/generic.defconfig') }}
+          restore-keys: |
+            openwrt-${{ env.OPENWRT_REF }}-${{ env.TARGET_BOARD }}-${{ env.TARGET_SUBTARGET }}-
+            openwrt-${{ env.OPENWRT_REF }}-
+
+      - name: Update and install OpenWrt feeds
+        working-directory: openwrt
+        run: |
+          set -euo pipefail
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          echo "=== Resolved feed commits ==="
+          for f in packages luci; do
+            echo "${f}: $(git -C feeds/${f} rev-parse HEAD)"
+          done
+
+      - name: Load APK signing keys
+        working-directory: openwrt
+        env:
+          APK_PRIVATE_KEY: ${{ secrets.APK_PRIVATE_KEY }}
+          APK_PUBLIC_KEY: ${{ secrets.APK_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${APK_PRIVATE_KEY}" ] && [ -n "${APK_PUBLIC_KEY}" ]; then
+            printf '%s\n' "${APK_PRIVATE_KEY}" > private-key.pem
+            printf '%s\n' "${APK_PUBLIC_KEY}" > public-key.pem
+            chmod 600 private-key.pem
+            echo "Loaded APK signing keypair from repository secrets."
+          elif [ "${{ steps.meta.outputs.publish }}" = "true" ]; then
+            echo "::error::APK_PRIVATE_KEY and APK_PUBLIC_KEY secrets are required for publishing releases."
+            exit 1
+          else
+            echo "::warning::Secrets not set; generating ephemeral keypair for dry-run build."
+            openssl ecparam -name prime256v1 -genkey -noout -out private-key.pem
+            openssl ec -in private-key.pem -pubout -out public-key.pem
+          fi
+
+      - name: Configure OpenWrt build
+        working-directory: openwrt
+        run: |
+          set -euo pipefail
+          cp ../overlay/generic.defconfig .config
+          {
+            echo "CONFIG_EXTERNAL_KERNEL_TREE=\"${GITHUB_WORKSPACE}/airoha_kernel\""
+            echo "CONFIG_VERSION_NUMBER=\"${{ steps.meta.outputs.version_number }}\""
+            echo "CONFIG_VERSION_CODE=\"${{ steps.meta.outputs.tag }}\""
+            echo "CONFIG_VERSION_REPO=\"${{ steps.meta.outputs.version_repo }}\""
+          } >> .config
+          make defconfig
+          grep -E '^(CONFIG_TARGET_airoha_en7528_DEVICE_jiofiber_jcow414|CONFIG_DEVEL|CONFIG_IMAGEOPT|CONFIG_EXTERNAL_KERNEL_TREE|CONFIG_VERSION_NUMBER|CONFIG_VERSION_REPO|CONFIG_SIGNED_PACKAGES|CONFIG_PACKAGE_mwan3|CONFIG_PACKAGE_https-dns-proxy)=' .config
+          grep -q "^CONFIG_EXTERNAL_KERNEL_TREE=\"${GITHUB_WORKSPACE}/airoha_kernel\"$" .config || { echo "::error::CONFIG_EXTERNAL_KERNEL_TREE was dropped!"; exit 1; }
+          grep -q "^CONFIG_VERSION_REPO=\"${{ steps.meta.outputs.version_repo }}\"$" .config || { echo "::error::CONFIG_VERSION_REPO was dropped!"; exit 1; }
+          grep -q "^CONFIG_VERSION_NUMBER=\"${{ steps.meta.outputs.version_number }}\"$" .config || { echo "::error::CONFIG_VERSION_NUMBER was dropped!"; exit 1; }
+
+      - name: Download sources
+        working-directory: openwrt
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" download
+
+      - name: Build firmware & APK packages
+        working-directory: openwrt
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" || make -j1 V=s
+
+      - name: Verify kernel partition headroom
+        run: |
+          set -euo pipefail
+          IMG_DIR="openwrt/bin/targets/${TARGET_BOARD}/${TARGET_SUBTARGET}"
+          ls -lh "${IMG_DIR}"
+          KERNEL_BIN=$(find "${IMG_DIR}" -maxdepth 2 -name '*vmlinuz*' -o -name '*kernel*.bin' | grep -v initramfs | head -n1 || true)
+          if [ -n "${KERNEL_BIN}" ]; then
+            SZ=$(stat -c%s "${KERNEL_BIN}")
+            echo "Kernel binary ${KERNEL_BIN}: ${SZ} bytes (limit ${KERNEL_MAX_BYTES})"
+            if [ "${SZ}" -gt "${KERNEL_MAX_BYTES}" ]; then
+              echo "::error::Kernel exceeds 4 MiB tclinux_kernel partition!"
+              exit 1
+            fi
+          else
+            echo "Note: no standalone kernel image found to measure; check build_dir if needed."
+            ls -lh openwrt/build_dir/target-*/linux-${TARGET_BOARD}_${TARGET_SUBTARGET}/vmlinuz.bin 2>/dev/null || true
+          fi
+
+      - name: Stage release firmware assets & GitHub Pages APK feed
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          IMG_DIR="openwrt/bin/targets/${TARGET_BOARD}/${TARGET_SUBTARGET}"
+          PKG_DIR="openwrt/bin/packages/${ARCH_PACKAGES}"
+
+          mkdir -p release-assets
+          cp -f "${IMG_DIR}"/*jiofiber_jcow414* release-assets/
+          [ -f "${IMG_DIR}/profiles.json" ] && cp -f "${IMG_DIR}/profiles.json" release-assets/
+          [ -f "${IMG_DIR}/version.buildinfo" ] && cp -f "${IMG_DIR}/version.buildinfo" release-assets/
+          (cd release-assets && sha256sum * > sha256sums)
+
+          # Stage APK repository layout matching distfeeds.list
+          SITE_DIR="gh-pages-stage/${TAG}"
+          mkdir -p "${SITE_DIR}/targets/${TARGET_BOARD}/${TARGET_SUBTARGET}"
+          mkdir -p "${SITE_DIR}/packages/${ARCH_PACKAGES}"
+
+          cp -a "${IMG_DIR}/packages" "${SITE_DIR}/targets/${TARGET_BOARD}/${TARGET_SUBTARGET}/"
+          for feed in base luci packages; do
+            if [ -f "${PKG_DIR}/${feed}/packages.adb" ]; then
+              cp -a "${PKG_DIR}/${feed}" "${SITE_DIR}/packages/${ARCH_PACKAGES}/"
+            else
+              echo "::warning::Feed '${feed}' has no packages.adb; check distfeeds.list!"
+            fi
+          done
+
+          # Include public signing key for reference
+          cp -f openwrt/public-key.pem "${SITE_DIR}/public-key.pem"
+
+          # Generate simple landing page for this release directory
+          cat > "${SITE_DIR}/index.html" <<EOF
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><title>JCOW414 OpenWrt ${TAG}</title></head>
+          <body>
+            <h1>JCOW414 OpenWrt APK Repository — ${TAG}</h1>
+            <p>Firmware downloads: <a href="https://github.com/${{ github.repository }}/releases/tag/${TAG}">GitHub Release ${TAG}</a></p>
+            <p>Base repo URL: <code>${{ steps.meta.outputs.version_repo }}</code></p>
+            <p>Warning: do <strong>not</strong> run <code>apk upgrade</code> on custom snapshot builds.</p>
+          </body>
+          </html>
+          EOF
+
+          du -sh release-assets "${SITE_DIR}"
+          echo "=== Staged APK feeds ==="
+          find "${SITE_DIR}" -name packages.adb -exec ls -lh {} \;
+
+      - name: Upload workflow build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: jcow414-${{ steps.meta.outputs.tag }}
+          path: release-assets/
+          retention-days: 14
+
+      - name: Deploy APK feed to GitHub Pages
+        if: steps.meta.outputs.publish == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: gh-pages-stage/${{ steps.meta.outputs.tag }}
+          destination_dir: ${{ steps.meta.outputs.tag }}
+          keep_files: true
+          commit_message: "Publish APK feed for ${{ steps.meta.outputs.tag }}"
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "OpenWrt JCOW414 ${{ steps.meta.outputs.tag }}"
+          prerelease: ${{ contains(steps.meta.outputs.tag, '-rc') || contains(steps.meta.outputs.tag, '-beta') }}
+          generate_release_notes: true
+          files: release-assets/*
+          body: |
+            ## JCOW414 OpenWrt `${{ steps.meta.outputs.version_number }}`
+
+            * **Target:** `airoha/en7528` (`mipsel_24kc`), package manager: **`apk`**
+            * **Kernel:** Linux 6.18 (`arnab8820/airoha_kernel` @ `${{ env.AIROHA_KERNEL_REF }}`)
+            * **APK Feed (GitHub Pages):** `${{ steps.meta.outputs.version_repo }}`
+
+            ### Quick Install / Update
+            * **From stock Jio OS (first time only):** flash `*-squashfs-tclinux.trx` to **Bank 1 (`tclinux`) ONLY**. Never overwrite `mtd0`, `mtd1`, or `tclinux_slave` (Bank 2).
+            * **From existing OpenWrt:** flash `*-squashfs-sysupgrade.bin` via LuCI or `sysupgrade -v`.
+            * **Revert to stock Jio OS:** `fw_setenv bootflag 1 && reboot`.
+
+            ### Installing Packages
+            ```sh
+            apk update
+            apk add mwan3 luci-app-mwan3
+            apk add https-dns-proxy luci-app-https-dns-proxy
+            ```
+            > **Warning:** Do **not** run `apk upgrade`. Upgrade firmware via `sysupgrade.bin` instead.

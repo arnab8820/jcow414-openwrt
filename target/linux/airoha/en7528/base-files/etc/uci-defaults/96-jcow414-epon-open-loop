@@ -1,0 +1,7 @@
+#!/bin/sh
+PARAM=/sys/module/bob_airoha_lddla/parameters/epon_open_loop
+[ -w "$PARAM" ] && echo 1 > "$PARAM"
+if [ -f /etc/rc.local ] && ! grep -q 'epon_open_loop' /etc/rc.local; then
+	sed -i '/^exit 0$/i echo 1 > /sys/module/bob_airoha_lddla/parameters/epon_open_loop 2>/dev/null || true' /etc/rc.local
+fi
+exit 0
