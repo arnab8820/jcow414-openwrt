@@ -267,17 +267,23 @@ return view.extend({
 		var txDbm = nwToDbm(tel.tx_power_nw);
 		var biasMa = tel.bias_ua != null ? tel.bias_ua / 1000 : null;
 		var txOpenLoop = (tel.tx_power_nw != null && tel.tx_power_nw <= 100 && biasMa != null && biasMa >= 5);
-		var txBadge = 'Off', txCls = 'muted', txPct = 0, txSub = tel.tx_power_nw != null ? fmtInt(tel.tx_power_nw) + ' nW' : '-';
+		var txVal = txDbm != null ? txDbm.toFixed(2) : '-';
+		var txUnit = 'dBm';
+		var txBadge = 'Off', txCls = 'muted', txPct = 0, txBarCls = 'muted', txSub = tel.tx_power_nw != null ? fmtInt(tel.tx_power_nw) + ' nW' : '-';
 		if (txOpenLoop) {
-			txBadge = 'Dark / OL';
-			txCls = 'muted';
-			txPct = 4;
-			txSub = fmtInt(tel.tx_power_nw) + ' nW · monitor at dark offset';
+			txVal = 'N/A';
+			txUnit = '';
+			txBadge = 'Open-Loop';
+			txCls = st.carrier ? 'ok' : 'muted';
+			txPct = 0;
+			txBarCls = 'muted';
+			txSub = (st.carrier ? 'TX active' : 'Open-loop') + ' · uncalibrated monitor (' + fmtInt(tel.tx_power_nw) + ' nW)';
 		} else if (txDbm != null) {
 			txPct = clampPct(txDbm, -40, 5);
 			if (txDbm >= -1 && txDbm <= 5) { txBadge = 'Good'; txCls = 'ok'; }
 			else if (txDbm >= -5 && txDbm < -1) { txBadge = 'Low'; txCls = 'warn'; }
 			else { txBadge = 'Very Low'; txCls = 'err'; }
+			txBarCls = txCls;
 		}
 
 		var biasBadge = '-', biasCls = 'muted', biasPct = 0;
@@ -306,8 +312,8 @@ return view.extend({
 				tel.rx_power_nw != null ? fmtInt(tel.rx_power_nw) + ' nW  (good: -27 to -8)' : '-',
 				rxPct, rxCls),
 			kpiCard('TX Optical Power', txBadge, txCls,
-				txDbm != null ? txDbm.toFixed(2) : '-', 'dBm',
-				txSub, txPct, txCls),
+				txVal, txUnit,
+				txSub, txPct, txBarCls),
 			kpiCard('Laser TX Bias', biasBadge, biasCls,
 				biasMa != null ? biasMa.toFixed(2) : '-', 'mA',
 				biasMa != null ? 'Safe operating range: 2–40 mA' : '-',
