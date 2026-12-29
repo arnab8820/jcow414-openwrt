@@ -266,7 +266,14 @@ function getter_method(fn, key, is_list) {
 	return {
 		args: { dev_id: 0, netdev: '' },
 		call: function(req) {
-			let res = fn(target_of(req.args));
+			let t = target_of(req.args);
+			let res = fn(t);
+			/* Retry once on transient EN7571 I2C/BOSA ETIMEDOUT (145 on MIPS) or EAGAIN (11) */
+			if (res == null) {
+				let e = xpon.error();
+				if (e && (e.errno == 145 || e.errno == 110 || e.errno == 11))
+					res = fn(t);
+			}
 			if (res == null)
 				return reply_err(req, fail(key));
 			if (is_list)

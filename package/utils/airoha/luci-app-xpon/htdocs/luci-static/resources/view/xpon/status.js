@@ -192,6 +192,17 @@ return view.extend({
 		var dev = data[0] || {};
 		var st = data[1] || {};
 		var tel = data[2] || {};
+		/* Keep last good telemetry across transient I2C ETIMEDOUT polls (up to 3 misses / 15s) */
+		if (tel.dev_id != null && tel.valid != null) {
+			this._lastTel = tel;
+			this._telMiss = 0;
+		} else if (this._lastTel && (this._telMiss || 0) < 3) {
+			this._telMiss = (this._telMiss || 0) + 1;
+			tel = this._lastTel;
+		} else {
+			this._lastTel = null;
+			this._telMiss = 0;
+		}
 		var oam = data[3] || {};
 		var omci = data[4] || {};
 		var hw = data[5] || {};
