@@ -1,0 +1,453 @@
+Package: liblucihttp-ucode
+Version: 2023.03.15~9b5b683f-r1
+Depends: libc, liblucihttp0, libucode20261009
+Provides: liblucihttp-ucode-any
+Source: feeds/luci/contrib/package/lucihttp
+License: ISC
+Section: libs
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 12521
+Description: ucode binding for the LuCI HTTP utility library
+
+Package: liblucihttp0
+Version: 2023.03.15~9b5b683f-r1
+Depends: libc
+Provides: liblucihttp, liblucihttp-any
+Source: feeds/luci/contrib/package/lucihttp
+License: ISC
+Section: libs
+ABIVersion: 0
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 12468
+Description: LuCI HTTP utility library
+
+Package: luci
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-app-package-manager, luci-light
+Provides: luci-any
+Source: feeds/luci/collections/luci
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 1
+Description: Standard OpenWrt set including package management and attended sysupgrades support
+
+Package: luci-app-adblock-fast
+Version: 1.2.4-r4
+Depends: adblock-fast, libc, luci-base, rpcd-mod-ucode
+Provides: luci-app-adblock-fast-any
+Source: feeds/luci/applications/luci-app-adblock-fast
+License: AGPL-3.0-or-later
+Section: luci
+URL: https://github.com/mossdef-org/luci-app-adblock-fast/
+CPE-ID: cpe:/a:mossdef:luci-app-adblock-fast
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 71521
+Description: Provides Web UI for adblock-fast service.
+
+Package: luci-app-banip
+Version: 1.9.2-r2
+Depends: banip, libc, luci-base
+Provides: luci-app-banip-any
+Source: feeds/luci/applications/luci-app-banip
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 121566
+Description: LuCI support for banIP
+
+Package: luci-app-ddns
+Version: 26.333.30817~4bba07f
+Depends: ddns-scripts, libc, luci-base, ucode-mod-math
+Provides: luci-app-ddns-any
+Source: feeds/luci/applications/luci-app-ddns
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 44814
+Description: LuCI Support for Dynamic DNS Client (ddns-scripts)
+
+Package: luci-app-firewall
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, uci-firewall
+Provides: luci-app-firewall-any
+Source: feeds/luci/applications/luci-app-firewall
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 78197
+Description: Firewall and port forwarding application
+
+Package: luci-app-hd-idle
+Version: 26.333.30817~4bba07f
+Depends: hd-idle, libc, lsblk, luci-base
+Provides: luci-app-hd-idle-any
+Source: feeds/luci/applications/luci-app-hd-idle
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 3026
+Description: Hard Disk Idle Spin-Down module
+
+Package: luci-app-https-dns-proxy
+Version: 2026.05.06-r1
+Depends: https-dns-proxy, libc, luci-base
+Provides: luci-app-https-dns-proxy-any
+Source: feeds/luci/applications/luci-app-https-dns-proxy
+License: AGPL-3.0-or-later
+Section: luci
+URL: https://github.com/mossdef-org/luci-app-https-dns-proxy/
+CPE-ID: cpe:/a:mossdef:luci-app-https-dns-proxy
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 50207
+Description: Provides Web UI for DNS Over HTTPS Proxy
+
+Package: luci-app-mwan3
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, mwan3
+Provides: luci-app-mwan3-any
+Source: feeds/luci/applications/luci-app-mwan3
+License: GPL-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 34168
+Description: LuCI support for the MWAN3 MultiWAN Manager
+
+Package: luci-app-nlbwmon
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, luci-lib-chartjs, nlbwmon
+Provides: luci-app-nlbwmon-any
+Source: feeds/luci/applications/luci-app-nlbwmon
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 37511
+Description: Netlink based bandwidth accounting
+
+Package: luci-app-package-manager
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base
+Provides: luci-app-opkg=26.333.30817~4bba07f, luci-app-package-manager-any
+Source: feeds/luci/applications/luci-app-package-manager
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 35260
+Description: Package management application
+
+Package: luci-app-pbr
+Version: 1.2.2-r20
+Depends: jsonfilter, libc, luci-base, pbr
+Provides: luci-app-pbr-any
+Source: feeds/luci/applications/luci-app-pbr
+License: AGPL-3.0-or-later
+Section: luci
+URL: https://github.com/mossdef-org/luci-app-pbr/
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 36298
+Description: Provides Web UI for Policy Based Routing Service.
+
+Package: luci-app-samba4
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, samba4-server
+Provides: luci-app-samba4-any
+Source: feeds/luci/applications/luci-app-samba4
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 5515
+Description: Network Shares - Samba 4 SMB/CIFS fileserver
+
+Package: luci-app-sqm
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, sqm-scripts
+Provides: luci-app-sqm-any
+Source: feeds/luci/applications/luci-app-sqm
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 9841
+Description: Luci interface for the SQM scripts queue management package
+
+Package: luci-app-upnp
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, miniupnpd, rpcd-mod-ucode
+Provides: luci-app-upnp-any
+Source: feeds/luci/applications/luci-app-upnp
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 13461
+Description: UPnP IGD & PCP/NAT-PMP configuration module | Universal Plug and Play
+
+Package: luci-app-vnstat2
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, luci-lib-jsonc, vnstat2, vnstati2
+Provides: luci-app-vnstat2-any
+Source: feeds/luci/applications/luci-app-vnstat2
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 7173
+Description: LuCI Support for vnStat 2
+
+Package: luci-app-wol
+Version: 26.333.30817~4bba07f
+Depends: etherwake, libc, luci-base
+Provides: luci-app-wol-any
+Source: feeds/luci/applications/luci-app-wol
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 8351
+Description: LuCI Support for Wake-on-LAN
+
+Package: luci-base
+Version: 26.333.30817~4bba07f
+Depends: cgi-io, libc, liblucihttp-ucode, rpcd, rpcd-mod-file, rpcd-mod-luci, rpcd-mod-ucode, ucode>=2026.02.27, ucode-mod-fs, ucode-mod-html, ucode-mod-log, ucode-mod-ubus, ucode-mod-uci
+Provides: luci-base-any
+Source: feeds/luci/modules/luci-base
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: mipsel_24kc
+Installed-Size: 767352
+Description: LuCI core runtime
+
+Package: luci-lib-chartjs
+Version: 26.333.30817~4bba07f
+Depends: libc
+Provides: luci-lib-chartjs-any
+Source: feeds/luci/libs/luci-lib-chartjs
+License: MIT
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 34581
+Description: Simple HTML5 charts using the canvas element
+
+Package: luci-lib-jsonc
+Version: 26.333.30817~4bba07f
+Depends: libc, libjson-c5, liblua5.1.5
+Provides: luci-lib-jsonc-any
+Source: feeds/luci/libs/luci-lib-jsonc
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: mipsel_24kc
+Installed-Size: 12625
+Description: Lua binding for JSON-C
+
+Package: luci-lib-uqr
+Version: 26.333.30817~4bba07f
+Depends: libc
+Provides: luci-lib-uqr-any
+Source: feeds/luci/libs/luci-lib-uqr
+License: MIT
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 12736
+Description: µQR - micro QR: SVG QRcode generator JS library
+
+Package: luci-light
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-app-firewall, luci-mod-admin-full, luci-proto-ipv6, luci-proto-ppp, luci-theme-bootstrap, rpcd-mod-rrdns, uhttpd, uhttpd-mod-ubus
+Provides: luci-light-any
+Source: feeds/luci/collections/luci-light
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 1
+Description: Light OpenWrt set including admin support and the default Bootstrap theme
+
+Package: luci-mod-admin-full
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, luci-mod-network, luci-mod-status, luci-mod-system
+Provides: luci-mod-admin-full-any
+Source: feeds/luci/modules/luci-mod-admin-full
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 1
+Description: LuCI Administration - full-featured for full control
+
+Package: luci-mod-network
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, luci-lib-uqr, rpcd-mod-iwinfo
+Provides: luci-mod-network-any
+Source: feeds/luci/modules/luci-mod-network
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 337221
+Description: LuCI Network Administration
+
+Package: luci-mod-status
+Version: 26.333.30817~4bba07f
+Depends: libc, libiwinfo20230701, luci-base, rpcd-mod-iwinfo, ucode>=2026.02.27
+Provides: luci-mod-status-any
+Source: feeds/luci/modules/luci-mod-status
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: mipsel_24kc
+Installed-Size: 174944
+Description: LuCI Status Pages
+
+Package: luci-mod-system
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base
+Provides: luci-mod-system-any
+Source: feeds/luci/modules/luci-mod-system
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 79959
+Description: LuCI Administration - Global System Settings
+
+Package: luci-proto-ipv6
+Version: 26.333.30817~4bba07f
+Depends: libc
+Provides: luci-proto-ipv6-any
+Source: feeds/luci/protocols/luci-proto-ipv6
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 15289
+Description: Support for DHCPv6/6in4/6to4/6rd/DS-Lite/IPIP6
+
+Package: luci-proto-openvpn
+Version: 26.333.30817~4bba07f
+Depends: libc, openvpn
+Provides: luci-proto-openvpn-any
+Source: feeds/luci/protocols/luci-proto-openvpn
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 38162
+Description: Support for OpenVPN
+
+Package: luci-proto-ppp
+Version: 26.333.30817~4bba07f
+Depends: libc
+Provides: luci-proto-ppp-any
+Source: feeds/luci/protocols/luci-proto-ppp
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 15991
+Description: Support for PPP/PPPoE/PPPoA/PPtP
+
+Package: luci-proto-wireguard
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-lib-uqr, resolveip, ucode, wireguard-tools
+Provides: luci-proto-wireguard-any
+Source: feeds/luci/protocols/luci-proto-wireguard
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 36323
+Description: Support for WireGuard VPN
+
+Package: luci-theme-bootstrap
+Version: 26.333.30817~4bba07f
+Depends: libc, luci-base, ucode>=2026.02.27
+Provides: luci-theme-bootstrap-any, luci-theme-openwrt=26.333.30817~4bba07f
+Source: feeds/luci/themes/luci-theme-bootstrap
+License: Apache-2.0
+Section: luci
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 67434
+Description: Bootstrap Theme (default)
+
+Package: rpcd-mod-luci
+Version: 20261111-r1
+Depends: libc, libnl-tiny1, libubox20261127, libubus20261123, rpcd
+Provides: rpcd-mod-luci-any
+Source: feeds/luci/libs/rpcd-mod-luci
+License: Apache-2.0
+Section: libs
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 29220
+Description: Provides LuCI backend ubus RPC operations.
+
+Package: rpcd-mod-rrdns
+Version: 20170710
+Depends: libc, libubox20261127, libubus20261123, rpcd
+Provides: rpcd-mod-rrdns-any
+Source: feeds/luci/libs/rpcd-mod-rrdns
+License: Apache-2.0
+Section: libs
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 8517
+Description: Provides rapid mass reverse DNS lookup functionality.
+
+Package: ucode-mod-html
+Version: 1
+Depends: libc, libucode20261009
+Provides: ucode-mod-html-any
+Source: feeds/luci/contrib/package/ucode-mod-html
+License: ISC
+Section: utils
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 82118
+Description: ucode HTML utility library
+
