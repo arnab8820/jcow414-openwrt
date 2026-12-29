@@ -60,7 +60,9 @@ xponctl oam-status          # Live EPON OAM / CTC status
 Other current notes:
 * **GPON live testing:** Compiles cleanly on the consolidated `en7528-epon-gpon` branch with zero hardcoded identities, but **live GPON verification on this branch is still pending community testing** (please report results with `xponctl status` and redacted logs).
 * **5 GHz DFS channels:** On MT7663 (`country='IN'`, `VHT80`), DFS channels (e.g. channel `56`) fail CAC (`DFS start_dfs_cac() failed, -1`). Use a non-DFS channel (`36`, `40`, `44`, `48`, or `149`).
-* **EN7571 EPON open-loop default:** `96-jcow414-epon-open-loop` enables `epon_open_loop=1` at boot for boards whose factory EN7571 flash lacks open-loop EPON seeds (`0x008 == 0xffffffff`).
+
+### Technical Notes
+* **EN7571 EPON open-loop default (`96-jcow414-epon-open-loop`):** Because the JCOW414 shipped as a GPON router, its EN7571 flash lacks a factory open-loop EPON laser seed (`0x008 == 0xffffffff`). On first boot, `96-jcow414-epon-open-loop` sets `epon_open_loop=1` (persisted via `/etc/rc.local`) so EPON mode uses the driver's fallback seed (~`12.2 mA`). GPON mode continues to use normal calibration.
 
 ---
 
