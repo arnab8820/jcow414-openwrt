@@ -1,0 +1,869 @@
+Package: adblock-fast
+Version: 1.2.4-r4
+Depends: curl, libc, resolveip, ucode, ucode-mod-fs, ucode-mod-ubus, ucode-mod-uci, ucode-mod-uloop
+Provides: adblock-fast-any
+Source: feeds/packages/net/adblock-fast
+License: AGPL-3.0-or-later
+Section: net
+URL: https://github.com/mossdef-org/adblock-fast/
+CPE-ID: cpe:/a:mossdef:adblock-fast
+Maintainer: Stan Grishin <stangri@melmac.ca>
+Architecture: all
+Installed-Size: 129654
+Description: Fast AdBlocking script to block ad or abuse/malware domains with Dnsmasq, SmartDNS or Unbound. Script supports local/remote list of domains and hosts-files for both block-listing and allow-listing. Please see https://docs.mossdef.org/adblock-fast/ for more information.
+
+Package: attr
+Version: 2.6.0-r1
+Depends: libattr, libc
+Provides: attr-any
+Source: feeds/packages/utils/attr
+License: GPL-2.0-or-later
+Section: utils
+URL: https://savannah.nongnu.org/projects/attr
+CPE-ID: cpe:/a:attr_project:attr
+Maintainer: Maxim Storchak <m.storchak@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 33297
+Description: Extended attributes support This package provides xattr manipulation utilities - attr - getfattr - setfattr
+
+Package: avahi-dbus-daemon
+Version: 0.9_rc5-r1
+Depends: libavahi-dbus-support, libc, libdaemon, libexpat, librt
+Provides: avahi-daemon=0.9_rc5-r1, avahi-dbus-daemon-any
+Source: feeds/packages/libs/avahi
+License: LGPL-2.1-or-later
+Section: net
+URL: https://avahi.org/
+CPE-ID: cpe:/a:avahi:avahi
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 88540
+Description: Avahi is an mDNS/DNS-SD (aka RendezVous/Bonjour/ZeroConf) implementation (library). It facilitates service discovery on a local network -- this means that you can plug your laptop or computer into a network and instantly be able to view other people who you can chat with, find printers to print to or find files being shared. This kind of technology is already found in MacOS X (branded 'Rendezvous', 'Bonjour' and sometimes 'ZeroConf') and is very convenient. . This package contains an mDNS/DNS-SD daemon.
+
+Package: banip
+Version: 1.9.2-r2
+Depends: ca-bundle, firewall4, gawk, jshn, jsonfilter, libc, rpcd, rpcd-mod-rpcsys
+Provides: banip-any
+Source: feeds/packages/net/banip
+License: GPL-3.0-or-later
+Section: net
+Maintainer: Dirk Brenken <dev@brenken.org>
+Architecture: all
+Installed-Size: 144805
+Description: banIP blocks IPs via named nftables Sets. banIP supports many IP blocklist feeds and provides a log service to block suspicious IPs in realtime. Please see https://github.com/openwrt/packages/blob/master/net/banip/README.md for further information.
+
+Package: cgi-io
+Version: 2026.07.21~31cb3c89-r1
+Depends: libc, libubox20261127, libubus20261123
+Provides: cgi-io-any
+Source: feeds/packages/net/cgi-io
+License: GPL-2.0-or-later
+Section: net
+Maintainer: John Crispin <blogic@openwrt.org>
+Architecture: mipsel_24kc
+Installed-Size: 16572
+Description: This package contains an cgi utility that is useful for up/downloading files
+
+Package: curl
+Version: 8.23.0-r2
+Depends: libc, libcurl4
+Provides: curl-any
+Source: feeds/packages/net/curl
+License: MIT
+Section: net
+URL: https://curl.se/
+CPE-ID: cpe:/a:haxx:libcurl
+Architecture: mipsel_24kc
+Installed-Size: 148897
+Description: A client-side URL transfer utility
+
+Package: dbus
+Version: 1.16.2-r4
+Depends: libc, libdbus, libexpat
+Provides: dbus-any
+Source: feeds/packages/utils/dbus
+License: AFL-2.1
+Section: utils
+URL: https://dbus.freedesktop.org/
+CPE-ID: cpe:/a:freedesktop:dbus
+Maintainer: Robert Marko <robimarko@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 224188
+Description: Simple interprocess messaging system (daemon)
+
+Package: ddns-scripts
+Version: 2.8.6-r1
+Depends: ddns-scripts-services, ip, libc, resolveip
+Provides: ddns-scripts-any
+Source: feeds/packages/net/ddns-scripts
+License: GPL-2.0
+Section: net
+Architecture: all
+Installed-Size: 72593
+Description: Dynamic DNS Client scripts (with IPv6 support) A highly configurable set of scripts for doing dynamic dns updates. - IPv6 support - DNS server support - Glue Record support (require BIND host or KNOT host) - DNS requests via TCP - Proxy server support - log file support - support to run once Version: 2.8.6-1 Info : https://openwrt.org/docs/guide-user/services/ddns/client
+
+Package: ddns-scripts-services
+Version: 2.8.6-r1
+Depends: libc
+Provides: ddns-scripts-services-any, ddns-scripts_service=2.8.6-r1
+Source: feeds/packages/net/ddns-scripts
+License: GPL-2.0
+Section: net
+Architecture: all
+Installed-Size: 18807
+Description: Dynamic DNS Client definitions for supported services
+
+Package: dosfstools
+Version: 4.2-r4
+Depends: libc
+Provides: dosfstools-any
+Source: feeds/packages/utils/dosfstools
+License: GPL-3.0-or-later
+Section: utils
+URL: https://github.com/dosfstools
+CPE-ID: cpe:/a:dosfstools_project:dosfstools
+Maintainer: Álvaro Fernández Rojas <noltari@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 115409
+Description: The dosfstools package includes the mkfs.fat and fsck.fat utilities, which respectively make and check MS-DOS FAT filesystems.
+
+Package: etherwake
+Version: 1.09-r5
+Depends: libc
+Provides: etherwake-any
+Source: feeds/packages/net/etherwake
+Section: net
+URL: https://ftp.debian.org/debian/pool/main/e/etherwake
+Maintainer: Peter Wagner <tripolar@gmx.at>
+Architecture: mipsel_24kc
+Installed-Size: 12892
+Description: You can wake up WOL compliant Computers which have been powered down to sleep mode or start WOL compliant Computers with a BIOS feature. WOL is an abbreviation for Wake-on-LAN. It is a standard that allows you to turn on a computer from another location over a network connection. ether-wake also supports WOL passwords.
+
+Package: exfat-fsck
+Version: 1.4.3-r1
+Depends: libblkid1, libc, musl-fts
+Provides: exfat-fsck-any
+Source: feeds/packages/utils/exfatprogs
+License: GPL-2.0-only
+Section: utils
+URL: https://github.com/exfatprogs/exfatprogs
+CPE-ID: cpe:/a:namjaejeon:exfatprogs
+Maintainer: Daniel Golle <daniel@makrotopia.org>
+Architecture: mipsel_24kc
+Installed-Size: 54173
+Description: Utility for checking/repairing an exFAT File System
+
+Package: exfat-mkfs
+Version: 1.4.3-r1
+Depends: libblkid1, libc, musl-fts
+Provides: exfat-mkfs-any
+Source: feeds/packages/utils/exfatprogs
+License: GPL-2.0-only
+Section: utils
+URL: https://github.com/exfatprogs/exfatprogs
+CPE-ID: cpe:/a:namjaejeon:exfatprogs
+Maintainer: Daniel Golle <daniel@makrotopia.org>
+Architecture: mipsel_24kc
+Installed-Size: 57437
+Description: Utility for creating an exFAT File System
+
+Package: gawk
+Version: 5.4.1-r1
+Depends: libc, libncursesw6, libreadline8
+Provides: gawk-any
+Source: feeds/packages/utils/gawk
+License: GPL-3.0-or-later
+Section: utils
+URL: https://www.gnu.org/software/gawk/
+Maintainer: Daniel Golle <daniel@makrotopia.org>
+Architecture: mipsel_24kc
+Installed-Size: 882034
+Description: GNU awk
+
+Package: getdns
+Version: 1.7.3-r2
+Depends: libc, libopenssl3
+Provides: getdns-any
+Source: feeds/packages/libs/getdns
+License: BSD-3-Clause
+Section: libs
+URL: https://getdnsapi.net/
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 342396
+Description: This package contains the getdns library (libgetdns). This package also contains the "getdns_query" command line wrapper for getdns exposing the features of this implementation (both in the official API and the additional API functions).
+
+Package: hd-idle
+Version: 1.05-r2
+Depends: libc
+Provides: hd-idle-any
+Source: feeds/packages/utils/hd-idle
+License: GPL-2.0
+Section: utils
+URL: https://hd-idle.sourceforge.net/
+Maintainer: Lim Guo Wei <limguowei@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 9933
+Description: hd-idle is a utility program for spinning-down external disks after a period of idle time.
+
+Package: htop
+Version: 3.5.3-r1
+Depends: libc, libncurses6
+Provides: htop-any
+Source: feeds/packages/admin/htop
+License: GPL-2.0-or-later
+Section: admin
+URL: https://hisham.hm/htop/
+CPE-ID: cpe:/a:htop:htop
+Maintainer: Etienne CHAMPETIER <champetier.etienne@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 201046
+Description: Htop is an ncursed-based process viewer similar to top, but it allows to scroll the list vertically and horizontally to see all processes and their full command lines.
+
+Package: https-dns-proxy
+Version: 2026.05.06-r1
+Depends: ca-bundle, jsonfilter, libc, libcares, libcurl4, libev, resolveip
+Provides: https-dns-proxy-any
+Source: feeds/packages/net/https-dns-proxy
+License: MIT
+Section: net
+URL: https://github.com/mossdef-org/https-dns-proxy/
+CPE-ID: cpe:/a:mossdef:https-dns-proxy
+Maintainer: Stan Grishin <stangri@melmac.ca>
+Architecture: mipsel_24kc
+Installed-Size: 78335
+Description: Light-weight DNS-over-HTTPS, non-caching translation proxy for the RFC 8484 DoH standard. It receives regular, unencrypted (UDP) DNS requests and resolves them via DoH resolver. Please see https://docs.mossdef.org/https-dns-proxy/ for more information.
+
+Package: iperf3
+Version: 3.22.1-r1
+Depends: libc, libiperf3
+Provides: iperf3-any
+Source: feeds/packages/net/iperf3
+License: BSD-3-Clause
+Section: net
+URL: https://github.com/esnet/iperf
+CPE-ID: cpe:/a:es:iperf3
+Maintainer: Felix Fietkau <nbd@nbd.name>
+Architecture: mipsel_24kc
+Installed-Size: 4136
+Description: Iperf is a modern alternative for measuring TCP and UDP bandwidth performance, allowing the tuning of various parameters and characteristics.
+
+Package: irqbalance
+Version: 1.9.5-r1
+Depends: libc
+Provides: irqbalance-any
+Source: feeds/packages/utils/irqbalance
+License: GPL-2.0-or-later
+Section: utils
+URL: https://github.com/Irqbalance/irqbalance
+Maintainer: Hannu Nyman <hannu.nyman@iki.fi>
+Architecture: mipsel_24kc
+Installed-Size: 71811
+Description: The purpose of irqbalance is to distribute hardware interrupts across processors/cores on a multiprocessor/multicore system in order to increase performance.
+
+Package: libattr
+Version: 2.6.0-r1
+Depends: libc
+Provides: libattr-any
+Source: feeds/packages/utils/attr
+License: LGPL-2.1-or-later
+Section: libs
+URL: https://savannah.nongnu.org/projects/attr
+CPE-ID: cpe:/a:attr_project:attr
+Maintainer: Maxim Storchak <m.storchak@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 13237
+Description: Extended attributes support This package provides libattr
+
+Package: libavahi-client
+Version: 0.9_rc5-r1
+Depends: avahi-dbus-daemon, libc
+Provides: libavahi-client-any
+Source: feeds/packages/libs/avahi
+License: LGPL-2.1-or-later
+Section: libs
+URL: https://avahi.org/
+CPE-ID: cpe:/a:avahi:avahi
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 41614
+Description: Avahi is an mDNS/DNS-SD (aka RendezVous/Bonjour/ZeroConf) implementation (library). It facilitates service discovery on a local network -- this means that you can plug your laptop or computer into a network and instantly be able to view other people who you can chat with, find printers to print to or find files being shared. This kind of technology is already found in MacOS X (branded 'Rendezvous', 'Bonjour' and sometimes 'ZeroConf') and is very convenient. . This packages adds the libavahi-client library. It also automatically adds the required libavahi-dbus-support and the avahi-dbus-daemon packages. For more information please see the avahi documentation.
+
+Package: libavahi-dbus-support
+Version: 0.9_rc5-r1
+Depends: dbus, libc
+Provides: libavahi=0.9_rc5-r1, libavahi-dbus-support-any
+Source: feeds/packages/libs/avahi
+License: LGPL-2.1-or-later
+Section: libs
+URL: https://avahi.org/
+CPE-ID: cpe:/a:avahi:avahi
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 134704
+Description: Avahi is an mDNS/DNS-SD (aka RendezVous/Bonjour/ZeroConf) implementation (library). It facilitates service discovery on a local network -- this means that you can plug your laptop or computer into a network and instantly be able to view other people who you can chat with, find printers to print to or find files being shared. This kind of technology is already found in MacOS X (branded 'Rendezvous', 'Bonjour' and sometimes 'ZeroConf') and is very convenient. . The libavahi package contains the mDNS/DNS-SD shared libraries, used by other programs. Specifically, it provides libavahi-core and libavahi-common libraries. . The libavahi-dbus-support package enables D-Bus support in avahi, needed to support the libavahi-client library and avahi-utils. . Selecting this package modifies the build configuration so that avahi packages are built with support for D-BUS enabled; it does not generate a separate binary of its own. It also automatically adds the D-Bus package to the build. libavahi-dbus-support is selected automatically if you select libavahi-client or avahi-utils.
+
+Package: libcap-ng
+Version: 0.8.4-r2
+Depends: libc
+Provides: libcap-ng-any
+Source: feeds/packages/libs/libcap-ng
+License: GPL-2.0-or-later LGPL-2.1-or-later
+Section: libs
+URL: https://people.redhat.com/sgrubb/libcap-ng/index.html
+CPE-ID: cpe:/a:libcap-ng_project:libcap-ng
+Maintainer: Lucian CRISTIAN <lucian.cristian@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 16688
+Description: POSIX capabilities library library
+
+Package: libcares
+Version: 1.34.9-r1
+Depends: libc
+Provides: libcares-any
+Source: feeds/packages/libs/c-ares
+License: MIT
+Section: libs
+URL: https://c-ares.org/
+CPE-ID: cpe:/a:c-ares_project:c-ares
+Maintainer: Karl Palsson <karlp@etactica.com>
+Architecture: mipsel_24kc
+Installed-Size: 157850
+Description: c-ares is a C library for asynchronous DNS requests (including name resolves) C89 compatibility, MIT licensed, builds for and runs on POSIX, Windows, Netware, Android and many more operating systems.
+
+Package: libcurl4
+Version: 8.23.0-r2
+Depends: ca-bundle, libc, libmbedtls21, libnghttp2-14, zlib
+Provides: libcurl, libcurl-any
+Source: feeds/packages/net/curl
+License: MIT
+Section: libs
+URL: https://curl.se/
+ABIVersion: 4
+CPE-ID: cpe:/a:haxx:libcurl
+Architecture: mipsel_24kc
+Installed-Size: 415339
+Description: A client-side URL transfer library
+
+Package: libdaemon
+Version: 0.14-r5
+Depends: libc
+Provides: libdaemon-any
+Source: feeds/packages/libs/libdaemon
+Section: libs
+URL: https://0pointer.de/lennart/projects/libdaemon/
+CPE-ID: cpe:/a:libdaemon_project:libdaemon
+Maintainer: Ted Hess <thess@kitschensync.net>
+Architecture: mipsel_24kc
+Installed-Size: 16842
+Description: libdaemon is a lightweight C library that eases the writing of UNIX daemons. It consists of the following parts: - A wrapper around fork() which does the correct daemonization procedure of a process - A wrapper around syslog() for simpler and compatible log output to Syslog or STDERR - An API for writing PID files - An API for serializing UNIX signals into a pipe for usage with select() or poll() - An API for running subprocesses with STDOUT and STDERR redirected to syslog APIs like these are used in most daemon software available. It is not that simple to get it done right and code duplication is not a goal.
+
+Package: libdbus
+Version: 1.16.2-r4
+Depends: libc, libpthread
+Provides: libdbus-any
+Source: feeds/packages/utils/dbus
+License: AFL-2.1
+Section: utils
+URL: https://dbus.freedesktop.org/
+CPE-ID: cpe:/a:freedesktop:dbus
+Maintainer: Robert Marko <robimarko@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 191821
+Description: Simple interprocess messaging system (library)
+
+Package: libev
+Version: 4.33-r3
+Depends: libc
+Provides: libev-any
+Source: feeds/packages/libs/libev
+License: BSD-2-Clause GPL-2.0-or-later
+Section: libs
+URL: https://software.schmorp.de/pkg/libev.html
+Maintainer: Karl Palsson <karlp@tweak.net.au>
+Architecture: mipsel_24kc
+Installed-Size: 53856
+Description: A full-featured and high-performance event loop that is loosely modelled after libevent, but without its limitations and bugs.
+
+Package: libexpat
+Version: 2.8.4-r1
+Depends: libc
+Provides: libexpat-any
+Source: feeds/packages/libs/expat
+License: MIT
+Section: libs
+URL: https://libexpat.github.io/
+CPE-ID: cpe:/a:libexpat_project:libexpat
+Architecture: mipsel_24kc
+Installed-Size: 90374
+Description: A fast, non-validating, stream-oriented XML parsing library.
+
+Package: libgd
+Version: 2.3.3-r1
+Depends: libc, libjpeg, libpng, libwebp
+Provides: libgd-any
+Source: feeds/packages/libs/libgd
+License: GD
+Section: libs
+URL: https://libgd.github.io/
+CPE-ID: cpe:/a:libgd:libgd
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 281830
+Description: GD is an open source code library for the dynamic creation of images by programmers. GD creates PNG, JPEG and GIF images, among other formats.
+
+Package: libgnutls
+Version: 3.8.10-r2
+Depends: libc, libgmp10, libnettle8
+Provides: libgnutls-any
+Source: feeds/packages/libs/gnutls
+License: LGPL-2.1-or-later
+Section: libs
+URL: https://gnutls.org/
+CPE-ID: cpe:/a:gnu:gnutls
+Maintainer: Nikos Mavrogiannopoulos <nmav@gnutls.org>
+Architecture: mipsel_24kc
+Installed-Size: 1987390
+Description: GnuTLS is a secure communications library implementing the SSL, TLS and DTLS protocols and technologies around them. It provides a simple C language application programming interface (API) to access the secure communications protocols as well as APIs to parse and write X.509, PKCS12, OpenPGP and other required structures. It is aimed to be portable and efficient with focus on security and interoperability. This package contains the GnuTLS shared library, needed by other programs.
+
+Package: libimobiledevice
+Version: 2025.07.29~c269d7e3-r2
+Depends: libc, libimobiledevice-glue, libopenssl3, libplist, libusbmuxd
+Provides: libimobiledevice-any
+Source: feeds/packages/libs/libimobiledevice
+License: LGPL-2.1-or-later
+Section: libs
+URL: https://www.libimobiledevice.org/
+CPE-ID: cpe:/a:libimobiledevice:libimobiledevice
+Maintainer: Rosen Penev <rosenp@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 219361
+Description: libimobiledevice is a software library that talks the protocols to support iPhone®, iPod Touch®, iPad® and Apple TV® devices.
+
+Package: libimobiledevice-glue
+Version: 1.3.2-r1
+Depends: libc, libplist
+Provides: libimobiledevice-glue-any
+Source: feeds/packages/libs/libimobiledevice-glue
+License: LGPL-2.1-or-later
+Section: libs
+URL: https://www.libimobiledevice.org/
+Maintainer: Rosen Penev <rosenp@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 54042
+Description: libimobiledevice-glue is a library with common code used by the libraries and tools around the libimobiledevice project.
+
+Package: libiperf3
+Version: 3.22.1-r1
+Depends: libatomic1, libc
+Provides: libiperf3-any
+Source: feeds/packages/net/iperf3
+License: BSD-3-Clause
+Section: libs
+URL: https://github.com/esnet/iperf
+CPE-ID: cpe:/a:es:iperf3
+Maintainer: Felix Fietkau <nbd@nbd.name>
+Architecture: mipsel_24kc
+Installed-Size: 146125
+Description: Libiperf is a library providing an API for iperf3 functionality.
+
+Package: libjpeg-turbo
+Version: 3.1.1-r2
+Depends: libc
+Provides: libjpeg=3.1.1-r2, libjpeg-turbo-any
+Source: feeds/packages/libs/libjpeg-turbo
+License: BSD-3-Clause IJG MIT Zlib
+Section: libs
+URL: https://www.libjpeg-turbo.org/
+CPE-ID: cpe:/a:libjpeg-turbo:libjpeg-turbo
+Maintainer: Rosen Penev <rosenp@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 451421
+Description: libjpeg-turbo is a speed focused fork of libjpeg.
+
+Package: libminiupnpc
+Version: 2.3.3-r1
+Depends: libc
+Provides: libminiupnpc-any
+Source: feeds/packages/net/miniupnpc
+License: BSD-3-Clause
+Section: libs
+URL: https://miniupnp.tuxfamily.org
+CPE-ID: cpe:/a:miniupnp_project:miniupnpc
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 37313
+Description: Lightweight UPnP library
+
+Package: libnatpmp1
+Version: 20230423-r2
+Depends: libc
+Provides: libnatpmp, libnatpmp-any
+Source: feeds/packages/libs/libnatpmp
+License: BSD-3-Clause
+Section: libs
+URL: https://miniupnp.tuxfamily.org/libnatpmp.html
+ABIVersion: 1
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 8381
+Description: libnatpmp is an attempt to make a portable and fully compliant implementation of the protocol for the client side. It is based on non blocking sockets and all calls of the API are asynchronous. It is therefore very easy to integrate the NAT-PMP code to any event driven code. This package contains the shared library.
+
+Package: libnghttp2-14
+Version: 1.70.0-r1
+Depends: libc
+Provides: libnghttp2, libnghttp2-any
+Source: feeds/packages/libs/nghttp2
+License: MIT
+Section: libs
+ABIVersion: -14
+CPE-ID: cpe:/a:nghttp2:nghttp2
+Maintainer: Hans Dedecker <dedeckeh@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 124092
+Description: HTTP/2 C Library
+
+Package: libplist
+Version: 2.7.0-r1
+Depends: libc, libxml2-16
+Provides: libplist-any
+Source: feeds/packages/libs/libplist
+Section: libs
+URL: https://www.libimobiledevice.org/
+CPE-ID: cpe:/a:libimobiledevice:libplist
+Maintainer: Rosen Penev <rosenp@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 66409
+Description: A library to handle Apple Property List format whereas it's binary or XML
+
+Package: libpng
+Version: 1.6.50-r1
+Depends: libc, zlib
+Provides: libpng-any
+Source: feeds/packages/libs/libpng
+License: Libpng GPL-2.0-or-later BSD-3-Clause
+Section: libs
+URL: https://www.libpng.org/pub/png/libpng.html
+CPE-ID: cpe:/a:libpng:libpng
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 144660
+Description: A PNG format files handling library
+
+Package: libsqlite3-0
+Version: 3.54.1-r1
+Depends: libc, libpthread, zlib
+Provides: libsqlite3, libsqlite3-any
+Source: feeds/packages/libs/sqlite3
+License: blessing
+Section: libs
+URL: https://www.sqlite.org/
+ABIVersion: -0
+CPE-ID: cpe:/a:sqlite:sqlite
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 916234
+Description: SQLite is a small C library that implements a self-contained, embeddable, zero-configuration SQL database engine. This package contains the SQLite (v3.x) shared library, used by other programs.
+
+Package: libtasn1
+Version: 4.19.0-r2
+Depends: libc
+Provides: libtasn1-any
+Source: feeds/packages/libs/libtasn1
+License: LGPL-2.1-or-later
+Section: libs
+URL: https://www.gnu.org/software/libtasn1/
+CPE-ID: cpe:/a:gnu:libtasn1
+Maintainer: Nikos Mavrogiannopoulos <n.mavrogiannopoulos@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 49620
+Description: This is a library for Abstract Syntax Notation One (ASN.1) and Distinguish Encoding Rules (DER) manipulation.
+
+Package: libtirpc
+Version: 1.3.7-r2
+Depends: libc, libpthread
+Provides: libtirpc-any
+Source: feeds/packages/libs/libtirpc
+License: BSD-3-Clause
+Section: libs
+URL: http://libtirpc.sourceforge.net/
+CPE-ID: cpe:/a:libtirpc_project:libtirpc
+Architecture: mipsel_24kc
+Installed-Size: 104824
+Description: Library TI RPC for RPC bindings
+
+Package: libudev-zero
+Version: 1.0.5-r2
+Depends: libc
+Provides: libudev=1.0.5-r2, libudev-zero-any
+Source: feeds/packages/libs/libudev-zero
+License: ISC
+Section: libs
+URL: https://github.com/illiliti/libudev-zero
+Maintainer: Daniel Golle <daniel@makrotopia.org>
+Architecture: mipsel_24kc
+Installed-Size: 20788
+Description: Drop-in replacement for libudev
+
+Package: libusbmuxd
+Version: 2.1.1-r1
+Depends: libc, libimobiledevice-glue, libplist, libpthread, libxml2-16, zlib
+Provides: libusbmuxd-any
+Source: feeds/packages/libs/libusbmuxd
+Section: libs
+URL: https://www.libimobiledevice.org/
+CPE-ID: cpe:/a:libimobiledevice:libusbmuxd
+Maintainer: Rosen Penev <rosenp@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 25032
+Description: This daemon is in charge of multiplexing connections over USB to an iPhone or iPod touch. To users, it means you can sync your music, contacts, photos, etc. over USB. To developers, it means you can connect to any listening localhost socket on the device. usbmuxd is not used for tethering data transfer, which uses a dedicated USB interface as a virtual network device. This package contains the libusbmuxd shared library.
+
+Package: libwebp
+Version: 1.6.0-r1
+Depends: libc
+Provides: libwebp-any
+Source: feeds/packages/libs/libwebp
+License: BSD-3-Clause
+Section: libs
+URL: https://www.webmproject.org
+CPE-ID: cpe:/a:webmproject:libwebp
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 331234
+Description: The libwebp package contains a library for the WebP format.
+
+Package: libyaml
+Version: 0.2.5-r2
+Depends: libc
+Provides: libyaml-any
+Source: feeds/packages/libs/yaml
+License: MIT
+Section: libs
+URL: https://pyyaml.org/wiki/LibYAML
+CPE-ID: cpe:/a:pyyaml_project:pyyaml
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 78147
+Description: Fast YAML 1.1 parser and emitter library
+
+Package: miniupnpd-nftables
+Version: 2.3.11-r1
+Depends: libc, libcap-ng, libmnl0, libnftnl11, libuuid1
+Provides: miniupnpd=2.3.11-r1, miniupnpd-nftables-any
+Source: feeds/packages/net/miniupnpd
+License: BSD-3-Clause
+Section: net
+URL: https://miniupnp.tuxfamily.org/
+CPE-ID: cpe:/a:miniupnp_project:miniupnpd
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 167350
+Description: Lightweight UPnP IGD & PCP/NAT-PMP daemon (nftables)
+
+Package: mwan3
+Version: 2.12.5-r1
+Depends: ip, ip6tables, ipset, iptables, iptables-mod-conntrack-extra, iptables-mod-ipopt, jshn, libc, rpcd-mod-ucode
+Provides: mwan3-any
+Source: feeds/packages/net/mwan3
+License: GPL-2.0
+Section: net
+Maintainer: Florian Eckert <fe@dev.tdt.de>
+Architecture: all
+Installed-Size: 87367
+Description: Hotplug script which makes configuration of multiple WAN interfaces simple and manageable. With loadbalancing/failover support for up to 250 wan interfaces, connection tracking and an easy to manage traffic ruleset.
+
+Package: nlbwmon
+Version: 2025.06.02~29236be6-r2
+Depends: kmod-nf-conntrack-netlink, libc, libnl-tiny1, libubox20261127, zlib
+Provides: nlbwmon-any
+Source: feeds/packages/net/nlbwmon
+License: ISC
+Section: net
+Maintainer: Jo-Philipp Wich <jo@mein.io>
+Architecture: mipsel_24kc
+Installed-Size: 30751
+Description: OpenWrt Traffic Usage Monitor
+
+Package: openssh-sftp-server
+Version: 10.6_p2-r1
+Depends: libc
+Provides: openssh-sftp-server-any
+Source: feeds/packages/net/openssh
+License: BSD-2-Clause BSD-3-Clause ISC
+Section: net
+URL: https://www.openssh.com/
+CPE-ID: cpe:/a:openbsd:openssh
+Maintainer: John Audia <therealgraysky@proton.me>
+Architecture: mipsel_24kc
+Installed-Size: 112025
+Description: OpenSSH SFTP server.
+
+Package: openvpn-mbedtls
+Version: 2.7.9-r1
+Depends: kmod-ovpn-backports, kmod-tun, libc, libcap-ng, libmbedtls21, libnl-genl200
+Provides: openvpn=2.7.9-r1, openvpn-crypto=2.7.9-r1, openvpn-mbedtls-any
+Source: feeds/packages/net/openvpn
+License: GPL-2.0
+Section: net
+URL: https://openvpn.net/community/
+CPE-ID: cpe:/a:openvpn:openvpn
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 444198
+Description: Open source VPN solution using mbedTLS
+
+Package: pbr
+Version: 1.2.2-r20
+Depends: ip-full, jshn, jsonfilter, kmod-nft-core, kmod-nft-nat, libc, nftables-json, resolveip
+Provides: pbr-any
+Source: feeds/packages/net/pbr
+License: AGPL-3.0-or-later
+Section: net
+URL: https://github.com/mossdef-org/pbr/
+Maintainer: Stan Grishin <stangri@melmac.ca>, Erik Conijn <egc112@msn.com>
+Architecture: all
+Installed-Size: 147321
+Description: This service enables policy-based routing for WAN interfaces and various VPN tunnels. This version supports OpenWrt (23.05 and newer) with firewall4/nft.
+
+Package: samba4-libs
+Version: 4.24.5-r2
+Depends: attr, libatomic1, libavahi-client, libc, libcap, libgnutls, libopenssl3, libpopt0, libreadline8, libtasn1, libtirpc, libuuid1, zlib
+Provides: samba4-libs-any
+Source: feeds/packages/net/samba4
+License: GPL-3.0-only
+Section: net
+URL: https://www.samba.org/
+CPE-ID: cpe:/a:samba:samba
+Architecture: mipsel_24kc
+Installed-Size: 22904630
+Description: Samba 4.24.5 libs
+
+Package: samba4-server
+Version: 4.24.5-r2
+Depends: libc, samba4-libs
+Provides: samba4-server-any
+Source: feeds/packages/net/samba4
+License: GPL-3.0-only
+Section: net
+URL: https://www.samba.org/
+CPE-ID: cpe:/a:samba:samba
+Architecture: mipsel_24kc
+Installed-Size: 513107
+Description: installs: smbd (nmbd) smbpasswd pdbedit testparm (nmblookup) (smbcacls sharesec) (samba samba-tool ntlm_auth samba-gpupdate samba_dnsupdate samba_kcc samba_spnupdate samba_upgradedns samba_downgrade_db) This provides the basic fileserver service and is the minimum needed to serve file shares. HINT: https://fitzcarraldoblog.wordpress.com/2016/10/17/a-correct-method-of-configuring-samba-for-browsing-smb-shares-in-a-home-network/
+
+Package: sqm-scripts
+Version: 1.8.0-r1
+Depends: ip, kmod-ifb, kmod-sched-cake, libc, nftables, tc
+Provides: sqm-scripts-any
+Source: feeds/packages/net/sqm-scripts
+License: GPL-2.0-only
+Section: net
+Maintainer: Toke Høiland-Jørgensen <toke@toke.dk>
+Architecture: all
+Installed-Size: 67157
+Description: A set of scripts that does simple SQM configuration.
+
+Package: stubby
+Version: 0.4.3-r3
+Depends: ca-certs, getdns, libc, libyaml
+Provides: stubby-any
+Source: feeds/packages/net/stubby
+License: BSD-3-Clause
+Section: net
+URL: https://dnsprivacy.org/wiki/display/DP/DNS+Privacy+Daemon+-+Stubby
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 54486
+Description: This package contains the Stubby daemon (which utilizes the getdns library). See https://github.com/openwrt/packages/blob/master/net/stubby/files/README.md for more details.
+
+Package: usbids
+Version: 0.412-r1
+Depends: libc
+Provides: usbids-any
+Source: feeds/packages/utils/hwdata
+License: GPL-2.0-or-later
+Section: utils
+URL: https://github.com/vcrhonek/hwdata
+Maintainer: Alexandru Ardelean <ardeleanalex@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 730628
+Description: USB ID list
+
+Package: usbmuxd
+Version: 2025.02.01~523f7004-r1
+Depends: libc, libimobiledevice, libopenssl3, libusb-1.0-0, libusbmuxd, usbutils
+Provides: usbmuxd-any
+Source: feeds/packages/utils/usbmuxd
+License: GPL-2.0-or-later
+Section: utils
+URL: https://www.libimobiledevice.org/
+Maintainer: Rosen Penev <rosenp@gmail.com>
+Architecture: mipsel_24kc
+Installed-Size: 58657
+Description: This daemon is in charge of multiplexing connections over USB to an iPhone or iPod touch. To users, it means you can sync your music, contacts, photos, etc. over USB. To developers, it means you can connect to any listening localhost socket on the device. usbmuxd is not used for tethering data transfer, which uses a dedicated USB interface as a virtual network device.
+
+Package: usbutils
+Version: 020-r1
+Depends: libc, libudev, libusb-1.0-0, usbids
+Provides: usbutils-any
+Source: feeds/packages/utils/usbutils
+License: GPL-2.0-only
+Section: utils
+URL: http://www.linux-usb.org/
+Maintainer: Felix Fietkau <nbd@nbd.name>
+Architecture: mipsel_24kc
+Installed-Size: 127173
+Description: USB devices listing utilities
+
+Package: vnstat2
+Version: 2.14-r1
+Depends: libc, libsqlite3-0
+Provides: vnstat=2.14-r1, vnstat2-any
+Source: feeds/packages/net/vnstat2
+License: GPL-2.0-only
+Section: net
+URL: https://humdi.net/vnstat/
+Maintainer: Jan Hoffmann <jan@3e8.eu>
+Architecture: mipsel_24kc
+Installed-Size: 196406
+Description: vnStat is a network traffic monitor for Linux that keeps a log of daily network traffic for the selected interface(s). vnStat isn't a packet sniffer. The traffic information is analyzed from the /proc -filesystem, so vnStat can be used without root permissions.
+
+Package: vnstati2
+Version: 2.14-r1
+Depends: libc, libgd, libsqlite3-0, vnstat2
+Provides: vnstati=2.14-r1, vnstati2-any
+Source: feeds/packages/net/vnstat2
+License: GPL-2.0-only
+Section: net
+URL: https://humdi.net/vnstat/
+Maintainer: Jan Hoffmann <jan@3e8.eu>
+Architecture: mipsel_24kc
+Installed-Size: 98345
+Description: The purpose of vnstati is to provide image output support for statistics collected using vnstat. However, the image file format is limited to png. All basic outputs of vnStat are supported excluding live traffic features. The image can be outputted either to a file or to standard output.
+
+Package: wsdd2
+Version: 2023.12.21~b676d8ac-r2
+Depends: libc
+Provides: wsdd2-any
+Source: feeds/packages/net/wsdd2
+License: GPL-3.0-only
+Section: net
+URL: https://github.com/Netgear/wsdd2
+Architecture: mipsel_24kc
+Installed-Size: 36212
+Description: Web Services for Devices or Web Services on Devices (WSD), is a Microsoft API to simplify programming connections to web service enabled devices, such as printers, scanners and file shares. This daemon advertises and responds to probe requests from Windows clients looking for file shares. It also implements LLMNR multicast name lookup services.
+
+Package: zerotier
+Version: 1.16.2-r2
+Depends: ip, kmod-tun, libatomic1, libc, libminiupnpc, libnatpmp1, libpthread, libstdcpp6
+Provides: zerotier-any
+Source: feeds/packages/net/zerotier
+License: MPL-2.0
+Section: net
+URL: https://www.zerotier.com
+CPE-ID: cpe:/a:zerotier:zerotierone
+Maintainer: Moritz Warning <moritzwarning@web.de>
+Architecture: mipsel_24kc
+Installed-Size: 1115602
+Description: ZeroTier creates a global provider-independent virtual private cloud network.
+
