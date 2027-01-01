@@ -48,21 +48,15 @@ xponctl oam-status          # Live EPON OAM / CTC status
 
 ---
 
-## Current Known Limitations
+## Current Status & Notes
 
-> [!WARNING]
-> **EPON Upload Speed Cap (~8 Mbps on multi-packet bursts)**
-> On tested EPON lines (CTC OAM, OLT DBA grants arriving every ~1.0 ms), **downstream reaches full plan speed**, while **upstream is capped at ~8 Mbps** with latency spikes under sustained upload.
->
-> * **Observed behavior:** Inside each multi-packet grant, frames past ~2412–2452 wire bytes (~19.5 µs at 1.25 Gbps) are dropped — single/paced frames pass cleanly (`20/20` at ≥ 1.1 ms spacing vs `4–5/20` back-to-back `1472B` bursts).
-> * **Impact:** Normal browsing, streaming, and downloads work reliably, but heavy uploads are currently bottlenecked until the EN7528/EN7571 EPON burst path issue is resolved.
-
-Other current notes:
-* **GPON live testing:** Compiles cleanly on the consolidated `en7528-epon-gpon` branch with zero hardcoded identities, but **live GPON verification on this branch is still pending community testing** (please report results with `xponctl status` and redacted logs).
+* **EPON verified live (PMPL, CTC OAM):** Full line throughput on cold boot — **`200/200`** (`10/10` trials) on `20×1472B` bursts, **`21.5 Mbps`** single-stream UL (`28.0 Mbps` 4-stream avg / `44.0 Mbps` peak sum), **`34.6 Mbps`** DL, **`+2.43 dBm`** TX power, and `EN7571` rogue latch clear (`0x0234`).
+* **GPON live testing:** Compiles cleanly on the consolidated `en7528-epon-gpon` branch with zero hardcoded identities (including `vcc-disable-gpios` on `GPIO21` and Nokia/ALCL OMCC encryption handling), though **live GPON verification on this branch is still pending community testing** (please report results with `xponctl status` and redacted logs).
 * **5 GHz DFS channels:** On MT7663 (`country='IN'`, `VHT80`), DFS channels (e.g. channel `56`) fail CAC (`DFS start_dfs_cac() failed, -1`). Use a non-DFS channel (`36`, `40`, `44`, `48`, or `149`).
 
 ### Technical Notes
-* **EN7571 EPON open-loop default (`96-jcow414-epon-open-loop`):** Because the JCOW414 shipped as a GPON router, its EN7571 flash lacks a factory open-loop EPON laser seed (`0x008 == 0xffffffff`). On first boot, `96-jcow414-epon-open-loop` sets `epon_open_loop=1` (persisted via `/etc/rc.local`) so EPON mode uses the driver's fallback seed (~`12.2 mA`). GPON mode continues to use normal calibration.
+* **GPIO21 BOSA TX VCC (`vcc-disable-gpios`):** On the JCOW414, `GPIO21` (`LED102` in stock `led.conf`) switches BOSA TX power (`LOW = ON`, `HIGH = OFF`). [en7528_jiofiber_jcow414.dts](target/linux/airoha/dts/en7528_jiofiber_jcow414.dts) declares `vcc-disable-gpios = <&pinctrl 21 GPIO_ACTIVE_HIGH>;` on `&xpon_phy` so TX power is enabled automatically when the PHY powers on (credit: [`UdayKhare09/jcow414-openwrt#21`](https://github.com/UdayKhare09/jcow414-openwrt/pull/21)). Previously leaving `GPIO21` floating caused a `~2.3 KB` EPON burst cliff, `0 µW` (`-40 dBm`) TX monitor readings, and `EN7571` rogue latch trips.
+* **EN7571 EPON open-loop default (`96-jcow414-epon-open-loop`):** Because the JCOW414 shipped as a GPON router, its EN7571 flash lacks a factory open-loop EPON laser seed (`0x008 == 0xffffffff`). On first boot, `96-jcow414-epon-open-loop` sets `epon_open_loop=1` (persisted via `/etc/rc.local`) so EPON mode uses the driver's fallback seed (~`12.2 mA`, `+2.43 dBm`). Closed-loop DCL (`epon_open_loop=0`) also works once `GPIO21` is driven low; GPON mode continues to use normal calibration.
 
 ---
 
