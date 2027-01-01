@@ -23,14 +23,14 @@ permissions:
 
 concurrency:
   group: jcow414-build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   # Upstream OpenWrt main (decoupled from UdayKhare09/jcow414-openwrt).
   OPENWRT_REPO: https://github.com/openwrt/openwrt.git
   OPENWRT_REF: adf5df19888d2f6a7a1bc450388e7718361efd3b
   AIROHA_KERNEL_REPO: https://github.com/arnab8820/airoha_kernel.git
-  AIROHA_KERNEL_REF: jcow414-v1.0.0-rc1 # ff4252a14541e7a166104aa46fb4384ee913eb53
+  AIROHA_KERNEL_REF: jcow414-v1.0.0-rc2 # ca05cf677 (adds O5 implicit OMCC auto-init)
 
   # Pinned feed commits (verified compatible with the r0-ff4252a build).
   FEED_PACKAGES_REF: d8a1dd76bd40dc24ae129558546ed51892c25a97
@@ -84,14 +84,15 @@ jobs:
           android: true
           dotnet: true
           haskell: true
-          large-packages: true
+          large-packages: false
           docker-images: true
           swap-storage: true
 
       - name: Install OpenWrt build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          APT_OPTS="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::ForceIPv4=true"
+          sudo apt-get ${APT_OPTS} update
+          sudo apt-get ${APT_OPTS} install -y --no-install-recommends \
             build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
             gettext git libncurses-dev libssl-dev python3 python3-setuptools \
             rsync swig unzip zlib1g-dev file wget curl jq libelf-dev openssl \
@@ -113,8 +114,11 @@ jobs:
       - name: Checkout airoha_kernel source
         run: |
           set -euo pipefail
-          git clone "${AIROHA_KERNEL_REPO}" airoha_kernel
-          git -C airoha_kernel checkout "${AIROHA_KERNEL_REF}"
+          git clone --depth 1 --branch "${AIROHA_KERNEL_REF}" "${AIROHA_KERNEL_REPO}" airoha_kernel || {
+            git clone --depth 1 "${AIROHA_KERNEL_REPO}" airoha_kernel
+            git -C airoha_kernel fetch --depth 1 origin "${AIROHA_KERNEL_REF}"
+            git -C airoha_kernel checkout --detach FETCH_HEAD
+          }
           echo "airoha_kernel HEAD: $(git -C airoha_kernel rev-parse HEAD)"
 
       - name: Apply JCOW414 overlay & targeted patches onto upstream OpenWrt
@@ -167,17 +171,34 @@ jobs:
             echo "src-git luci https://git.openwrt.org/project/luci.git^${FEED_LUCI_REF}"
           } > openwrt/feeds.conf
 
-      - name: Restore OpenWrt download & toolchain cache
+      - name: Restore OpenWrt download cache
+        uses: actions/cache@v4
+        with:
+          path: openwrt/dl
+          key: openwrt-dl-${{ env.OPENWRT_REF }}-${{ env.FEED_PACKAGES_REF }}-${{ env.FEED_LUCI_REF }}-${{ hashFiles('overlay/generic.defconfig') }}
+          restore-keys: |
+            openwrt-dl-${{ env.OPENWRT_REF }}-${{ env.FEED_PACKAGES_REF }}-${{ env.FEED_LUCI_REF }}-
+            openwrt-dl-${{ env.OPENWRT_REF }}-
+            openwrt-dl-
+
+      - name: Restore OpenWrt host & toolchain cache
         uses: actions/cache@v4
         with:
           path: |
-            openwrt/dl
             openwrt/staging_dir/host
             openwrt/staging_dir/hostpkg
-          key: openwrt-${{ env.OPENWRT_REF }}-${{ env.TARGET_BOARD }}-${{ env.TARGET_SUBTARGET }}-${{ hashFiles('overlay/generic.defconfig') }}
+            openwrt/staging_dir/toolchain-*
+          key: openwrt-toolchain-${{ env.OPENWRT_REF }}-${{ env.TARGET_BOARD }}-${{ env.TARGET_SUBTARGET }}
           restore-keys: |
-            openwrt-${{ env.OPENWRT_REF }}-${{ env.TARGET_BOARD }}-${{ env.TARGET_SUBTARGET }}-
-            openwrt-${{ env.OPENWRT_REF }}-
+            openwrt-toolchain-${{ env.OPENWRT_REF }}-
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: openwrt/.ccache
+          key: openwrt-ccache-${{ env.OPENWRT_REF }}-${{ env.TARGET_BOARD }}-${{ env.TARGET_SUBTARGET }}-${{ github.run_id }}
+          restore-keys: |
+            openwrt-ccache-${{ env.OPENWRT_REF }}-${{ env.TARGET_BOARD }}-${{ env.TARGET_SUBTARGET }}-
 
       - name: Update and install OpenWrt feeds
         working-directory: openwrt
@@ -218,6 +239,7 @@ jobs:
           cp ../overlay/generic.defconfig .config
           {
             echo "CONFIG_EXTERNAL_KERNEL_TREE=\"${GITHUB_WORKSPACE}/airoha_kernel\""
+            echo "CONFIG_CCACHE=y"
             echo "CONFIG_VERSION_NUMBER=\"${{ steps.meta.outputs.version_number }}\""
             echo "CONFIG_VERSION_CODE=\"${{ steps.meta.outputs.tag }}\""
             echo "CONFIG_VERSION_REPO=\"${{ steps.meta.outputs.version_repo }}\""
@@ -232,13 +254,17 @@ jobs:
         working-directory: openwrt
         run: |
           set -euo pipefail
-          make -j"$(nproc)" download
+          timeout 600 make -j"$(nproc)" download || make -j4 download
 
       - name: Build firmware & APK packages
         working-directory: openwrt
+        env:
+          CCACHE_MAXSIZE: 2G
+          CCACHE_COMPRESS: "1"
         run: |
           set -euo pipefail
           make -j"$(nproc)" || make -j1 V=s
+          staging_dir/host/bin/ccache -s 2>/dev/null || true
 
       - name: Verify kernel partition headroom
         run: |
@@ -342,7 +368,7 @@ jobs:
             ### Quick Install / Update
             * **From stock Jio OS (first time only):** flash `*-squashfs-tclinux.trx` to **Bank 1 (`tclinux`) ONLY**. Never overwrite `mtd0`, `mtd1`, or `tclinux_slave` (Bank 2).
             * **From existing OpenWrt:** flash `*-squashfs-sysupgrade.bin` via LuCI or `sysupgrade -v`.
-            * **Revert to stock Jio OS:** `fw_setenv bootflag 1 && reboot`.
+            * **Revert to stock Jio OS:** `en75_chboot factory && reboot`.
 
             ### Installing Packages
             ```sh
